@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: prdbot_web
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      - DB_HOST=${DB_HOST}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASS=${DB_PASS}
+      - DB_PORT=${DB_PORT:-5432}
+      - N8N_WEBHOOK_NEW_USER=${N8N_WEBHOOK_NEW_USER}
+      - N8N_WEBHOOK_GENERATION=${N8N_WEBHOOK_GENERATION}
+      - N8N_WEBHOOK_LOW_CREDITS=${N8N_WEBHOOK_LOW_CREDITS}
+    restart: unless-stopped
+    networks:
+      - prdbot_network
+
+networks:
+  prdbot_network:
+    driver: bridge

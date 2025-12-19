@@ -1,0 +1,130 @@
+<?php
+
+// Start session
+session_start();
+
+// Error reporting (disable in production)
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+
+// Load environment variables
+require_once __DIR__ . '/../src/Config/env.php';
+
+// Autoloader
+spl_autoload_register(function ($class) {
+    $prefix = 'App\\';
+    $base_dir = __DIR__ . '/../src/';
+    
+    $len = strlen($prefix);
+    if (strncmp($prefix, $class, $len) !== 0) {
+        return;
+    }
+    
+    $relative_class = substr($class, $len);
+    $file = $base_dir . str_replace('\\', '/', $relative_class) . '.php';
+    
+    if (file_exists($file)) {
+        require $file;
+    }
+});
+
+// Simple Router
+$requestUri = $_SERVER['REQUEST_URI'];
+$requestMethod = $_SERVER['REQUEST_METHOD'];
+
+// Remove query string
+$uri = strtok($requestUri, '?');
+
+// Remove trailing slash
+$uri = rtrim($uri, '/');
+
+// Default route
+if ($uri === '' || $uri === '/') {
+    $uri = '/login';
+}
+
+// Route handling
+try {
+    switch ($uri) {
+        // Auth routes
+        case '/login':
+            if ($requestMethod === 'GET') {
+                require __DIR__ . '/../src/Views/auth/login.php';
+            } elseif ($requestMethod === 'POST') {
+                $controller = new \App\Controllers\AuthController();
+                $controller->login();
+            }
+            break;
+
+        case '/logout':
+            $controller = new \App\Controllers\AuthController();
+            $controller->logout();
+            break;
+
+        // User dashboard
+        case '/dashboard':
+            $controller = new \App\Controllers\UserController();
+            $controller->dashboard();
+            break;
+
+        case '/generate-prd':
+            if ($requestMethod === 'POST') {
+                $controller = new \App\Controllers\AiGeneratorController();
+                $controller->generate();
+            }
+            break;
+
+        // Admin routes
+        case '/admin':
+        case '/admin/dashboard':
+            $controller = new \App\Controllers\AdminController();
+            $controller->dashboard();
+            break;
+
+        case '/admin/settings':
+            if ($requestMethod === 'GET') {
+                $controller = new \App\Controllers\AdminController();
+                $controller->settings();
+            } elseif ($requestMethod === 'POST') {
+                $controller = new \App\Controllers\AdminController();
+                $controller->updateSettings();
+            }
+            break;
+
+        case '/admin/users':
+            $controller = new \App\Controllers\AdminController();
+            $controller->users();
+            break;
+
+        case '/admin/add-credits':
+            if ($requestMethod === 'POST') {
+                $controller = new \App\Controllers\AdminController();
+                $controller->addCredits();
+            }
+            break;
+
+        case '/admin/set-credits':
+            if ($requestMethod === 'POST') {
+                $controller = new \App\Controllers\AdminController();
+                $controller->setCredits();
+            }
+            break;
+
+        case '/admin/update-user-status':
+            if ($requestMethod === 'POST') {
+                $controller = new \App\Controllers\AdminController();
+                $controller->updateUserStatus();
+            }
+            break;
+
+        // 404
+        default:
+            http_response_code(404);
+            echo "404 - Page Not Found";
+            break;
+    }
+} catch (\Exception $e) {
+    error_log("Application Error: " . $e->getMessage());
+    http_response_code(500);
+    echo "An error occurred. Please try again later.";
+}
