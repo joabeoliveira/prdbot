@@ -15,12 +15,7 @@ $totalPrds = $data['totalPrds'] ?? 0;
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
                 <div class="flex items-center">
-                    <div class="h-10 w-10 gradient-emerald rounded-xl flex items-center justify-center shadow-lg">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                        </svg>
-                    </div>
-                    <span class="ml-3 text-xl font-black text-white">AI PRD Generator</span>
+                    <img src="/assets/img/logo.svg" alt="PRDBOT" class="h-10 w-auto">
                 </div>
                 <div class="flex items-center space-x-4">
                     <div class="flex items-center space-x-2 bg-primary-900/30 border border-primary-700/30 px-4 py-2 rounded-xl backdrop-blur-sm">

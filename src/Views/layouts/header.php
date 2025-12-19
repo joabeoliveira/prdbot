@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $pageTitle ?? 'PRDBOT' ?></title>
+    <!-- PRDBOT Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
     
     <!-- Tailwind CSS CDN with Typography plugin -->
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
