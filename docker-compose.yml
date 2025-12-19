@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   web:
     build:
@@ -19,6 +17,9 @@ services:
       - N8N_WEBHOOK_NEW_USER=${N8N_WEBHOOK_NEW_USER}
       - N8N_WEBHOOK_GENERATION=${N8N_WEBHOOK_GENERATION}
       - N8N_WEBHOOK_LOW_CREDITS=${N8N_WEBHOOK_LOW_CREDITS}
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     restart: unless-stopped
     networks:
       - prdbot_network
@@ -26,3 +27,8 @@ services:
 networks:
   prdbot_network:
     driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+        - subnet: 2001:db8:1::/64

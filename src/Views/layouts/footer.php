@@ -8,16 +8,16 @@
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             
-            const bgColor = type === 'success' ? 'bg-green-500' : 
-                           type === 'error' ? 'bg-red-500' : 
-                           type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500';
+            const bgColor = type === 'success' ? 'bg-primary-600' : 
+                           type === 'error' ? 'bg-red-600' : 
+                           type === 'warning' ? 'bg-yellow-600' : 'bg-blue-600';
             
-            toast.className = `${bgColor} text-white px-6 py-3 rounded-lg shadow-lg fade-in flex items-center space-x-2 max-w-md`;
+            toast.className = `${bgColor} text-white px-6 py-4 rounded-xl shadow-2xl fade-in flex items-center space-x-3 max-w-md border border-white/10 backdrop-blur-sm`;
             toast.innerHTML = `
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <svg class="w-6 h-6 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                 </svg>
-                <span>${message}</span>
+                <span class="font-medium">${message}</span>
             `;
             
             container.appendChild(toast);
@@ -34,11 +34,11 @@
         function showLoading() {
             const overlay = document.createElement('div');
             overlay.id = 'loading-overlay';
-            overlay.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            overlay.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50';
             overlay.innerHTML = `
-                <div class="bg-white rounded-lg p-8 flex flex-col items-center space-y-4">
+                <div class="glass rounded-2xl p-8 flex flex-col items-center space-y-4 border border-zinc-700">
                     <div class="spinner"></div>
-                    <p class="text-gray-700 font-medium">Processando...</p>
+                    <p class="text-gray-200 font-semibold">Processando...</p>
                 </div>
             `;
             document.body.appendChild(overlay);

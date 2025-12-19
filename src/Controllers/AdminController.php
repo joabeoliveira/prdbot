@@ -27,14 +27,36 @@ class AdminController
         AuthController::requireAdmin();
 
         // Get statistics
-        $totalUsers = count($this->userModel->getAll());
+        $users = $this->userModel->getAll();
+        $totalUsers = count($users);
         $totalPrds = $this->prdModel->getTotalCount();
-        $recentPrds = $this->prdModel->getAll(10);
+        
+        $activeSubscriptions = 0;
+        $totalCredits = 0;
+        foreach ($users as $u) {
+            if ($u['subscription_status'] === 'active') {
+                $activeSubscriptions++;
+            }
+            $totalCredits += $u['credits'];
+        }
+
+        $stats = [
+            'total_users' => $totalUsers,
+            'total_prds' => $totalPrds,
+            'active_subscriptions' => $activeSubscriptions,
+            'total_credits' => $totalCredits
+        ];
+
+        // Get recent users
+        $recentUsers = array_slice($users, 0, 5);
+
+        // Get settings
+        $settings = $this->settingsModel->getAll();
 
         $data = [
-            'totalUsers' => $totalUsers,
-            'totalPrds' => $totalPrds,
-            'recentPrds' => $recentPrds
+            'stats' => $stats,
+            'recentUsers' => $recentUsers,
+            'settings' => $settings
         ];
 
         require_once __DIR__ . '/../Views/admin/dashboard.php';
