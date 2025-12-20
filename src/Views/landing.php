@@ -272,9 +272,12 @@ require_once __DIR__ . '/layouts/header.php';
                             <span class="font-medium">Suporte Prioritário</span>
                         </li>
                     </ul>
-                    <a href="/login" class="w-full py-4 rounded-2xl border border-zinc-700 hover:bg-zinc-800 transition-all font-black text-center">
-                        Selecionar
-                    </a>
+                    <form action="/checkout/create-session" method="POST" class="w-full">
+                        <input type="hidden" name="plan" value="individual">
+                        <button type="submit" class="w-full py-4 rounded-2xl border border-zinc-700 hover:bg-zinc-800 transition-all font-black text-center">
+                            Selecionar
+                        </button>
+                    </form>
                 </div>
 
                 <!-- Plan 2 (Featured) -->
@@ -299,9 +302,12 @@ require_once __DIR__ . '/layouts/header.php';
                             <span class="font-medium">Suporte Prioritário</span>
                         </li>
                     </ul>
-                    <a href="/login" class="w-full py-4 rounded-2xl gradient-emerald text-white font-black text-lg shadow-xl hover:shadow-emerald-500/50 transition-all text-center">
-                        Comprar Agora
-                    </a>
+                    <form action="/checkout/create-session" method="POST" class="w-full">
+                        <input type="hidden" name="plan" value="professional">
+                        <button type="submit" class="w-full py-4 rounded-2xl gradient-emerald text-white font-black text-lg shadow-xl hover:shadow-emerald-500/50 transition-all text-center">
+                            Comprar Agora
+                        </button>
+                    </form>
                 </div>
 
                 <!-- Plan 3 -->
@@ -325,9 +331,12 @@ require_once __DIR__ . '/layouts/header.php';
                             <span class="font-medium">Consultoria de Prompt</span>
                         </li>
                     </ul>
-                    <a href="/login" class="w-full py-4 rounded-2xl border border-zinc-700 hover:bg-zinc-800 transition-all font-black text-center">
-                        Selecionar
-                    </a>
+                    <form action="/checkout/create-session" method="POST" class="w-full">
+                        <input type="hidden" name="plan" value="team">
+                        <button type="submit" class="w-full py-4 rounded-2xl border border-zinc-700 hover:bg-zinc-800 transition-all font-black text-center">
+                            Selecionar
+                        </button>
+                    </form>
                 </div>
             </div>
             

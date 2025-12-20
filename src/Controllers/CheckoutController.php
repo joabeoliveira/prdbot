@@ -16,10 +16,8 @@ class CheckoutController
 
     public function index(): void
     {
-        AuthController::requireAuth();
-        
         $userId = AuthController::getCurrentUserId();
-        $user = $this->userModel->findById($userId);
+        $user = $userId ? $this->userModel->findById($userId) : null;
         
         $plans = [
             'individual' => [
@@ -47,8 +45,6 @@ class CheckoutController
 
     public function createSession(): void
     {
-        AuthController::requireAuth();
-        
         $planKey = $_POST['plan'] ?? '';
         $userId = AuthController::getCurrentUserId();
         
@@ -58,19 +54,19 @@ class CheckoutController
             'team' => $_ENV['STRIPE_PLAN_TEAM_URL'] ?? getenv('STRIPE_PLAN_TEAM_URL')
         ];
         
-        // Debug URLs if they are missing
-        if (empty($plans['individual'])) {
-            error_log("CHECKOUT ERROR: Stripe URLs are missing in environment variables!");
-        }
-        
         if (!isset($plans[$planKey])) {
             header('Location: /checkout');
             exit;
         }
 
         $stripeUrl = $plans[$planKey];
-        // Pass user ID to identify payment in webhook
-        $redirectUrl = $stripeUrl . (strpos($stripeUrl, '?') !== false ? '&' : '?') . "client_reference_id=" . $userId;
+        
+        // If user is logged in, pass their ID. If not, Stripe will collect email and we handle in Webhook.
+        if ($userId) {
+            $redirectUrl = $stripeUrl . (strpos($stripeUrl, '?') !== false ? '&' : '?') . "client_reference_id=" . $userId;
+        } else {
+            $redirectUrl = $stripeUrl;
+        }
         
         header('Location: ' . $redirectUrl);
     }

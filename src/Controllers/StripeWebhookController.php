@@ -61,29 +61,43 @@ class StripeWebhookController
     private function handleCheckoutSession(array $session): void
     {
         $userId = $session['client_reference_id'] ?? null;
-        if (!$userId) {
-            error_log("Stripe Webhook: client_reference_id missing.");
+        $customerEmail = $session['customer_details']['email'] ?? null;
+        
+        if (!$userId && !$customerEmail) {
+            error_log("Stripe Webhook: Both client_reference_id and email are missing.");
             return;
         }
 
-        // We need to fetch the line items to know what was bought
-        // Since we are using Payment Links, we can also map by price_id if it's available in the payload
-        // Note: For full robustness, one would call Stripe API to get line items.
-        // For MVP, we can look at dynamic descriptors or just log and manual verify if needed, 
-        // but let's try to be smart.
-        
-        // Actually, in a session completed event, we often need to call the API to get line items.
-        // But let's assume for now we use the amount total as a fallback or if we have price IDs.
-        
+        // Find or create user by email if ID is missing
+        if (!$userId && $customerEmail) {
+            $user = $this->userModel->findByEmail($customerEmail);
+            if ($user) {
+                $userId = $user['id'];
+            } else {
+                // Create account for guest buyer
+                // Use random strong password for security
+                $tempPassword = bin2hex(random_bytes(8));
+                $userId = $this->userModel->create($customerEmail, $tempPassword, 'subscriber', 0, $session['customer_details']['name'] ?? 'Guest Buyer');
+                error_log("Stripe Webhook: Created new account for $customerEmail");
+                
+                // TODO: Send welcome email with $tempPassword or instructions to reset password
+            }
+        }
+
+        if (!$userId) {
+            error_log("Stripe Webhook: Could not determine user context.");
+            return;
+        }
+
         $amountTotal = $session['amount_total'] ?? 0;
         $creditsToAdd = 0;
 
         // Map amounts to credits (BRL cents)
-        if ($amountTotal === 1000) {
+        if ($amountTotal >= 1000 && $amountTotal < 2000) {
             $creditsToAdd = 10;
-        } elseif ($amountTotal === 2490) {
+        } elseif ($amountTotal >= 2000 && $amountTotal < 3000) {
             $creditsToAdd = 30;
-        } elseif ($amountTotal === 3990) {
+        } elseif ($amountTotal >= 3000) {
             $creditsToAdd = 50;
         }
 
