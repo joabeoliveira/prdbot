@@ -7,10 +7,12 @@ use App\Models\User;
 class StripeWebhookController
 {
     private $userModel;
+    private $n8nService;
 
     public function __construct()
     {
         $this->userModel = new User();
+        $this->n8nService = new \App\Services\N8nService();
     }
 
     public function handle(): void
@@ -80,6 +82,10 @@ class StripeWebhookController
                 $tempPassword = bin2hex(random_bytes(8));
                 // Use 'phone' field to store session_id for verification
                 $userId = $this->userModel->create($customerEmail, $tempPassword, 'subscriber', 0, $session['customer_details']['name'] ?? 'Guest Buyer', $session['id']);
+                
+                // Trigger n8n webhook for new buyer account
+                $this->n8nService->triggerNewUser($customerEmail);
+                
                 error_log("Stripe Webhook: Created new account for $customerEmail with session verification.");
             }
         }
