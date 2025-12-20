@@ -1,8 +1,13 @@
 <?php
 
-// Configure session for Vercel (read-only filesystem)
-if (isset($_SERVER['VERCEL'])) {
-    session_save_path('/tmp');
+// Configure session for Vercel (read-only filesystem and HTTPS)
+if (isset($_SERVER['VERCEL']) || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on')) {
+    if (isset($_SERVER['VERCEL'])) {
+        session_save_path('/tmp');
+    }
+    ini_set('session.cookie_secure', '1');
+    ini_set('session.cookie_httponly', '1');
+    ini_set('session.cookie_samesite', 'Lax');
 }
 
 // Start session
