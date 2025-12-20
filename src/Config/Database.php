@@ -22,13 +22,12 @@ class Database
                 $pass = $_ENV['DB_PASS'] ?? getenv('DB_PASS');
                 $port = $_ENV['DB_PORT'] ?? getenv('DB_PORT') ?? '5432';
 
-                $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";
+                $dsn = "pgsql:host={$host};port={$port};dbname={$dbname};options='--client_encoding=UTF8'";
                 
                 self::$connection = new PDO($dsn, $user, $pass, [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES => false,
-                    PDO::ATTR_PERSISTENT => false,
                 ]);
             } catch (PDOException $e) {
                 error_log("Database Connection Error: " . $e->getMessage());
