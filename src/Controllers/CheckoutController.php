@@ -74,7 +74,6 @@ class CheckoutController
     
     public function success(): void
     {
-        AuthController::requireAuth();
         require_once __DIR__ . '/../Views/user/checkout_success.php';
     }
 }

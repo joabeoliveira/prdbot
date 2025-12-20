@@ -45,20 +45,35 @@ $creditsAdded = $creditsMap[strtolower($planName)] ?? 10;
                 Seu saldo foi atualizado e seus novos créditos já estão disponíveis para uso imediato.
             </p>
 
-            <div class="space-y-3">
-                <a href="/dashboard" class="group relative w-full flex justify-center py-4 px-4 border border-transparent text-sm font-black rounded-xl text-white gradient-emerald hover:shadow-xl hover:shadow-primary-500/50 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
-                    <span class="flex items-center">
-                        Ir para o Dashboard
-                        <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                        </svg>
-                    </span>
-                </a>
-                
-                <p class="text-xs text-zinc-600">
-                    Um recibo detalhado foi enviado para o seu e-mail.
-                </p>
-            </div>
+            <?php if (\App\Controllers\AuthController::isLoggedIn()): ?>
+                <div class="space-y-3">
+                    <a href="/dashboard" class="group relative w-full flex justify-center py-4 px-4 border border-transparent text-sm font-black rounded-xl text-white gradient-emerald hover:shadow-xl hover:shadow-primary-500/50 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
+                        <span class="flex items-center">
+                            Ir para o Dashboard
+                            <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+            <?php else: ?>
+                <div class="space-y-4">
+                    <div class="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-4 text-left">
+                        <p class="text-blue-400 text-xs font-bold uppercase mb-2">Próximos Passos:</p>
+                        <p class="text-zinc-300 text-xs leading-relaxed">
+                            Como você não estava logado, criamos uma conta automática com o e-mail da compra. Use a função <strong>"Esqueci minha senha"</strong> no login para acessar pela primeira vez.
+                        </p>
+                    </div>
+                    
+                    <a href="/login" class="group relative w-full flex justify-center py-4 px-4 border border-zinc-700 text-sm font-black rounded-xl text-white hover:bg-zinc-800 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
+                        Ir para Login
+                    </a>
+                </div>
+            <?php endif; ?>
+            
+            <p class="mt-6 text-xs text-zinc-600">
+                Seu recibo e instruções de acesso foram enviados para o seu e-mail.
+            </p>
         </div>
 
         <!-- Support Info -->
