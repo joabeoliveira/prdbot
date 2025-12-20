@@ -53,6 +53,9 @@ require_once __DIR__ . '/../layouts/header.php';
                         class="appearance-none relative block w-full px-4 py-3.5 bg-zinc-900 border border-zinc-700 placeholder-gray-500 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition duration-200 hover:border-zinc-600"
                         placeholder="••••••••"
                     >
+                    <div class="flex justify-end mt-2">
+                        <a href="/forgot-password" class="text-xs font-bold text-zinc-500 hover:text-emerald-400 transition-colors">Esqueci minha senha</a>
+                    </div>
                 </div>
 
                 <!-- Error Message -->

@@ -83,6 +83,10 @@ try {
             $controller->logout();
             break;
 
+        case '/forgot-password':
+            require __DIR__ . '/../src/Views/auth/forgot_password.php';
+            break;
+
         // User dashboard
         case '/dashboard':
             $controller = new \App\Controllers\UserController();
