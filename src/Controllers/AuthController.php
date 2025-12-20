@@ -157,6 +157,14 @@ class AuthController
     }
 
     /**
+     * Alias for isAuthenticated
+     */
+    public static function isLoggedIn(): bool
+    {
+        return self::isAuthenticated();
+    }
+
+    /**
      * Check if user is admin
      */
     public static function isAdmin(): bool

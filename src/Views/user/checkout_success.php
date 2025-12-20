@@ -45,7 +45,7 @@ $creditsAdded = $creditsMap[strtolower($planName)] ?? 10;
                 Seu saldo foi atualizado e seus novos créditos já estão disponíveis para uso imediato.
             </p>
 
-            <?php if (\App\Controllers\AuthController::isLoggedIn()): ?>
+            <?php if (\App\Controllers\AuthController::isAuthenticated()): ?>
                 <div class="space-y-3">
                     <a href="/dashboard" class="group relative w-full flex justify-center py-4 px-4 border border-transparent text-sm font-black rounded-xl text-white gradient-emerald hover:shadow-xl hover:shadow-primary-500/50 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
                         <span class="flex items-center">
