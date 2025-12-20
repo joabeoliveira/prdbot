@@ -138,7 +138,8 @@ class Prd
      */
     public function cleanOldPrds(int $days = 30): int
     {
-        $stmt = $this->db->prepare("DELETE FROM prds WHERE created_at < NOW() - INTERVAL ':days days'");
+        // Fix for PostgreSQL interval with parameters
+        $stmt = $this->db->prepare("DELETE FROM prds WHERE created_at < NOW() - (:days * INTERVAL '1 day')");
         $stmt->bindValue('days', $days, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->rowCount();
