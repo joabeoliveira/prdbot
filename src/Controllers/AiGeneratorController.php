@@ -30,6 +30,7 @@ class AiGeneratorController
     public function generate(): void
     {
         AuthController::requireAuth();
+        set_time_limit(60);
         header('Content-Type: application/json');
 
         // Verify CSRF Token
