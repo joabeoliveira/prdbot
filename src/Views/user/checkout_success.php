@@ -1,0 +1,81 @@
+<?php
+$pageTitle = 'Pagamento Confirmado - PRDBOT';
+require_once __DIR__ . '/../layouts/header.php';
+
+$planName = $_GET['plan'] ?? 'Individual';
+$creditsMap = [
+    'individual' => 10,
+    'professional' => 30,
+    'team' => 50
+];
+$creditsAdded = $creditsMap[strtolower($planName)] ?? 10;
+?>
+
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 gradient-dark">
+    <div class="max-w-md w-full text-center fade-in">
+        <!-- Success Icon Animation -->
+        <div class="mb-8 relative flex justify-center">
+            <div class="absolute inset-0 bg-emerald-500 rounded-full blur-3xl opacity-20 animate-pulse"></div>
+            <div class="relative bg-zinc-900 border-2 border-emerald-500/50 w-24 h-24 rounded-full flex items-center justify-center shadow-2xl shadow-emerald-500/20">
+                <svg class="w-12 h-12 text-emerald-400 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+        </div>
+
+        <div class="glass rounded-3xl p-8 border border-zinc-800 shadow-2xl relative overflow-hidden">
+            <!-- Decorative background element -->
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl"></div>
+            
+            <h1 class="text-3xl font-black text-white mb-2 leading-tight">Pagamento Recebido!</h1>
+            <p class="text-emerald-400 font-bold mb-6 tracking-widest uppercase text-xs">Sistema Atualizado com Sucesso</p>
+            
+            <div class="space-y-4 mb-8">
+                <div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+                    <span class="text-zinc-400 text-sm">Plano Adquirido:</span>
+                    <span class="text-white font-bold"><?= ucfirst($planName) ?></span>
+                </div>
+                <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 flex items-center justify-between">
+                    <span class="text-emerald-300/80 text-sm">Créditos Adicionados:</span>
+                    <span class="text-emerald-400 font-black text-xl">+ <?= $creditsAdded ?></span>
+                </div>
+            </div>
+
+            <p class="text-zinc-500 text-sm mb-8 leading-relaxed">
+                Seu saldo foi atualizado e seus novos créditos já estão disponíveis para uso imediato.
+            </p>
+
+            <div class="space-y-3">
+                <a href="/dashboard" class="group relative w-full flex justify-center py-4 px-4 border border-transparent text-sm font-black rounded-xl text-white gradient-emerald hover:shadow-xl hover:shadow-primary-500/50 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
+                    <span class="flex items-center">
+                        Ir para o Dashboard
+                        <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </span>
+                </a>
+                
+                <p class="text-xs text-zinc-600">
+                    Um recibo detalhado foi enviado para o seu e-mail.
+                </p>
+            </div>
+        </div>
+
+        <!-- Support Info -->
+        <p class="mt-8 text-zinc-500 text-xs">
+            Dúvidas com o pagamento? <a href="#" class="text-zinc-400 hover:text-emerald-400 underline transition-colors">Fale com o suporte</a>
+        </p>
+    </div>
+</div>
+
+<style>
+    .gradient-dark {
+        background: radial-gradient(circle at top center, #0a0a0a 0%, #000000 100%);
+    }
+    @keyframes pulse-slow {
+        0%, 100% { opacity: 0.2; transform: scale(1); }
+        50% { opacity: 0.3; transform: scale(1.1); }
+    }
+</style>
+
+<?php require_once __DIR__ . '/../layouts/footer.php'; ?>

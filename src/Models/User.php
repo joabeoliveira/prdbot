@@ -45,20 +45,21 @@ class User
     /**
      * Create new user
      */
-    public function create(string $email, string $password, string $role = 'subscriber'): ?string
+    public function create(string $email, string $password, string $role = 'subscriber', int $initialCredits = 1): ?string
     {
         $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
         
         $stmt = $this->db->prepare("
             INSERT INTO users (email, password, role, credits, subscription_status)
-            VALUES (:email, :password, :role, 10, 'active')
+            VALUES (:email, :password, :role, :credits, 'trial')
             RETURNING id
         ");
         
         $stmt->execute([
             'email' => $email,
             'password' => $hashedPassword,
-            'role' => $role
+            'role' => $role,
+            'credits' => $initialCredits
         ]);
         
         $result = $stmt->fetch();

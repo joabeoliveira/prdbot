@@ -22,16 +22,6 @@ class Database
                 $pass = $_ENV['DB_PASS'] ?? getenv('DB_PASS');
                 $port = $_ENV['DB_PORT'] ?? getenv('DB_PORT') ?? '5432';
 
-                // Force IPv4 resolution to avoid Docker IPv6 network issues
-                $ipv4Host = gethostbyname($host);
-                if ($ipv4Host === $host) {
-                    // If gethostbyname fails, it returns the hostname, so use it as-is
-                    error_log("Warning: Could not resolve {$host} to IPv4, using hostname directly");
-                } else {
-                    $host = $ipv4Host;
-                    error_log("Resolved hostname to IPv4: {$host}");
-                }
-
                 $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";
                 
                 self::$connection = new PDO($dsn, $user, $pass, [

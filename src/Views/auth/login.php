@@ -14,12 +14,11 @@ require_once __DIR__ . '/../layouts/header.php';
                     </div>
                 </div>
                 <h2 class="text-4xl font-black text-white tracking-tight mb-2">Bem-vindo de volta</h2>
-                <p class="text-zinc-500 font-medium">Acesse sua conta para gerar novos PRDs</p>
+                <p class="text-zinc-500 font-medium mb-3">Acesse sua conta para gerar novos PRDs</p>
+                <p class="text-base text-gray-400 font-medium">
+                    Gere PRDs profissionais com Inteligência Artificial
+                </p>
             </div>
-            <p class="mt-3 text-base text-gray-400 font-medium">
-                Gere PRDs profissionais com Inteligência Artificial
-            </p>
-        </div>
 
         <!-- Login Form -->
         <div class="glass rounded-3xl shadow-2xl p-8 space-y-6 border border-zinc-800">
@@ -91,10 +90,16 @@ require_once __DIR__ . '/../layouts/header.php';
                         <div class="mt-2 text-sm text-primary-200/80">
                             <p><strong class="text-primary-300">Email:</strong> admin@prdbot.com</p>
                             <p><strong class="text-primary-300">Senha:</strong> admin123</p>
-                            <p class="mt-2 text-xs text-primary-400/70">⚠️ Altere a senha após o primeiro login!</p>
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="text-center pt-2">
+                <p class="text-zinc-500 text-sm font-medium">
+                    Ainda não tem conta? 
+                    <a href="/register" class="text-emerald-400 hover:text-emerald-300 font-bold transition-colors">Criar conta gratuita</a>
+                </p>
             </div>
         </div>
 

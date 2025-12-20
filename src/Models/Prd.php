@@ -33,6 +33,10 @@ class Prd
         ]);
         
         $result = $stmt->fetch();
+
+        // Run automatic cleanup of PRDs older than 30 days after a new PRD is created
+        $this->cleanOldPrds(30);
+        
         return $result['id'] ?? null;
     }
 
@@ -127,6 +131,17 @@ class Prd
     {
         $stmt = $this->db->prepare("DELETE FROM prds WHERE user_id = :user_id");
         return $stmt->execute(['user_id' => $userId]);
+    }
+
+    /**
+     * Delete PRDs older than X days to keep database lean
+     */
+    public function cleanOldPrds(int $days = 30): int
+    {
+        $stmt = $this->db->prepare("DELETE FROM prds WHERE created_at < NOW() - INTERVAL ':days days'");
+        $stmt->bindValue('days', $days, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->rowCount();
     }
 
     /**

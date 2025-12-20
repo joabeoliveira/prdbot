@@ -34,7 +34,12 @@ class AdminController
         $activeSubscriptions = 0;
         $totalCredits = 0;
         foreach ($users as $u) {
-            if ($u['subscription_status'] === 'active') {
+            // Exclude admins from the statistics to keep them meaningful
+            if ($u['role'] === 'admin') {
+                continue;
+            }
+            
+            if ($u['subscription_status'] === 'active' || $u['subscription_status'] === 'trial') {
                 $activeSubscriptions++;
             }
             $totalCredits += $u['credits'];
@@ -70,9 +75,13 @@ class AdminController
         AuthController::requireAdmin();
 
         $settings = $this->settingsModel->getAll();
+        
+        $feedbackModel = new \App\Models\Feedback();
+        $feedbacks = $feedbackModel->getAll(20);
 
         $data = [
-            'settings' => $settings
+            'settings' => $settings,
+            'feedbacks' => $feedbacks
         ];
 
         require_once __DIR__ . '/../Views/admin/settings.php';
@@ -90,6 +99,7 @@ class AdminController
         $openaiKey = $_POST['openai_key'] ?? '';
         $geminiKey = $_POST['gemini_key'] ?? '';
         $systemPrompt = $_POST['system_prompt'] ?? '';
+        $tutorialVideoUrl = $_POST['tutorial_video_url'] ?? '';
 
         // Validation
         if (!in_array($aiProvider, ['openai', 'gemini'])) {
@@ -101,7 +111,8 @@ class AdminController
         // Prepare settings to update
         $settingsToUpdate = [
             'ai_provider' => $aiProvider,
-            'system_prompt' => $systemPrompt
+            'system_prompt' => $systemPrompt,
+            'tutorial_video_url' => $tutorialVideoUrl
         ];
 
         // Only update keys if provided

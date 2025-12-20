@@ -50,7 +50,7 @@ class AuthController
         }
 
         // Check subscription status
-        if ($user['subscription_status'] !== 'active') {
+        if (!in_array($user['subscription_status'], ['active', 'trial'])) {
             http_response_code(403);
             echo json_encode(['success' => false, 'message' => 'Account is inactive. Please contact support.']);
             return;
@@ -94,33 +94,39 @@ class AuthController
         // Validation
         if (empty($email) || empty($password)) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Email and password are required']);
+            echo json_encode(['success' => false, 'message' => 'Email e senha são obrigatórios']);
             return;
         }
 
         // Check if user exists
         if ($this->userModel->findByEmail($email)) {
             http_response_code(409);
-            echo json_encode(['success' => false, 'message' => 'Email already registered']);
+            echo json_encode(['success' => false, 'message' => 'Este email já está cadastrado']);
             return;
         }
 
-        // Create user
-        $userId = $this->userModel->create($email, $password);
+        // Create user with 1 free credit for trial
+        $userId = $this->userModel->create($email, $password, 'subscriber', 1);
 
         if (!$userId) {
             http_response_code(500);
-            echo json_encode(['success' => false, 'message' => 'Failed to create user']);
+            echo json_encode(['success' => false, 'message' => 'Falha ao criar usuário']);
             return;
         }
+
+        // Automatically log in the user
+        $user = $this->userModel->findById($userId);
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['user_email'] = $user['email'];
+        $_SESSION['user_role'] = $user['role'];
 
         // Trigger n8n webhook for new user
         $this->n8nService->triggerNewUser($email);
 
         echo json_encode([
             'success' => true,
-            'message' => 'Registration successful',
-            'user_id' => $userId
+            'message' => 'Conta criada com sucesso!',
+            'redirect' => '/dashboard'
         ]);
     }
 

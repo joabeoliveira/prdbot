@@ -7,6 +7,8 @@ $aiProvider = $settings['ai_provider'] ?? 'openai';
 $openaiKey = $settings['openai_key'] ?? '';
 $geminiKey = $settings['gemini_key'] ?? '';
 $systemPrompt = $settings['system_prompt'] ?? '';
+$tutorialVideoUrl = $settings['tutorial_video_url'] ?? '';
+$feedbacks = $data['feedbacks'] ?? [];
 ?>
 
 <div class="min-h-screen gradient-dark flex flex-col md:flex-row">
@@ -179,6 +181,24 @@ $systemPrompt = $settings['system_prompt'] ?? '';
                         </p>
                     </div>
 
+                    <!-- Tutorial Video URL -->
+                    <div class="space-y-4">
+                        <label for="tutorial_video_url" class="block text-xs font-black text-zinc-500 uppercase tracking-widest px-1">
+                            🎥 URL do Vídeo Tutorial (YouTube Embed)
+                        </label>
+                        <input 
+                            type="url" 
+                            id="tutorial_video_url" 
+                            name="tutorial_video_url" 
+                            value="<?= htmlspecialchars($tutorialVideoUrl) ?>"
+                            class="w-full px-5 py-4 bg-zinc-950 border border-zinc-900 text-white rounded-2xl focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all font-bold"
+                            placeholder="https://www.youtube.com/embed/..."
+                        >
+                        <p class="text-[10px] font-bold text-zinc-600 px-2">
+                            Use o link de "Incorporar" (embed) do YouTube para que o vídeo carregue corretamente no sistema.
+                        </p>
+                    </div>
+
                     <!-- Actions -->
                     <div class="flex items-center justify-between pt-6 border-t border-zinc-900">
                         <div class="flex items-center text-primary-400">
@@ -224,6 +244,38 @@ $systemPrompt = $settings['system_prompt'] ?? '';
                         </div>
                     </div>
                 </div>
+            </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedbacks Section -->
+            <div class="mt-8 glass rounded-[2.5rem] p-10 border border-zinc-800 slide-in shadow-2xl" style="animation-delay: 0.2s">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-2xl font-black text-white">Sugestões e Críticas</h2>
+                    <div class="bg-zinc-800 px-4 py-2 rounded-xl text-primary-400 text-sm font-bold border border-zinc-700">Recent Feedbacks</div>
+                </div>
+                
+                <?php if (empty($feedbacks)): ?>
+                    <p class="text-zinc-600 font-bold text-center py-10">Nenhum feedback registrado até o momento.</p>
+                <?php else: ?>
+                    <div class="space-y-6">
+                        <?php foreach ($feedbacks as $fb): ?>
+                            <div class="bg-zinc-950/50 p-6 rounded-3xl border border-zinc-900 hover:border-zinc-800 transition-colors">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="flex items-center space-x-3">
+                                        <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest <?= $fb['type'] === 'complaint' ? 'bg-red-900/30 text-red-500 border border-red-700/30' : 'bg-emerald-900/30 text-emerald-500 border border-emerald-700/30' ?>">
+                                            <?= $fb['type'] === 'suggestion' ? 'Sugestão' : ($fb['type'] === 'complaint' ? 'Crítica' : 'Outro') ?>
+                                        </span>
+                                        <span class="text-zinc-500 text-xs font-bold"><?= htmlspecialchars($fb['user_email'] ?? 'Usuário Anônimo') ?></span>
+                                    </div>
+                                    <span class="text-zinc-600 text-[10px] font-black"><?= date('d/m/Y H:i', strtotime($fb['created_at'])) ?></span>
+                                </div>
+                                <p class="text-zinc-300 text-sm leading-relaxed"><?= nl2br(htmlspecialchars($fb['message'])) ?></p>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </main>

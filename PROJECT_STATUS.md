@@ -181,3 +181,34 @@ prdbot/
 - ✅ Indexed queries
 - ✅ Non-blocking webhooks
 - ✅ Optimized SQL queries
+
+
+Resumo das Implementações Recentes
+Fluxo Financeiro Stripe: Links de pagamento integrados, Webhook configurado para entrega automática de créditos e uma página de sucesso "Premium" para o usuário.
+Experiência do Usuário (UX):
+Fim dos créditos agora gera um convite de compra claro e amigável.
+Botão "Ver Tutorial" no dashboard que abre o vídeo (YouTube) sem sair do app.
+Histórico lateral agora permite carregar e visualizar PRDs antigos instantaneamente.
+Canal de Customer Care: Sistema de "Sugestões e Críticas" onde o usuário registra feedbacks que caem direto no painel do administrador.
+Gestão de Infraestrutura:
+Limpeza automática de PRDs com mais de 30 dias para controle de custos de banco de dados.
+Estatísticas do Admin filtradas para mostrar dados apenas de clientes reais.
+🛡️ Próximos Passos: Check-list de Produção e Segurança
+Ao decidirmos subir para produção, precisaremos atacar estes pontos críticos:
+
+1. Segurança do Webhook (Crucial)
+Ajuste: Ativar a verificação de assinatura (Stripe-Signature).
+Por que: Atualmente, qualquer pessoa que saiba a URL do seu webhook poderia simular pagamentos e ganhar créditos grátis. Precisamos usar o WEBHOOK_SECRET do Stripe para validar cada requisição.
+2. Ambiente e Erros
+Ajuste: No 
+public/index.php
+, mudar display_errors para 0.
+Por que: Mostrar erros detalhados em produção pode expor caminhos do servidor e chaves de banco de dados para hackers.
+3. Proteção Anti-Spam (CSRF e Rate Limit)
+Ajuste: Adicionar tokens CSRF nos formulários e um limite de tentativas no feedback.
+Por que: Evita que robôs mal-intencionados inundem seu sistema com sugestões falsas ou tentem "forçar" o login.
+4. Migração para "Live Mode" no Stripe
+Ajuste: Trocar as chaves sk_test_... por sk_live_... e usar links de pagamento reais.
+Ajuste: Configurar o domínio oficial (HTTPS) no painel do Stripe para os redirecionamentos de sucesso/cancelamento.
+5. Otimização de Imagens e Ativos
+Ajuste: Garantir que o logo e as poucas imagens estejam otimizados para carregamento ultra-rápido.

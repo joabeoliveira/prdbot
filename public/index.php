@@ -40,7 +40,8 @@ $uri = rtrim($uri, '/');
 
 // Default route
 if ($uri === '' || $uri === '/') {
-    $uri = '/login';
+    require __DIR__ . '/../src/Views/landing.php';
+    exit;
 }
 
 // Route handling
@@ -53,6 +54,15 @@ try {
             } elseif ($requestMethod === 'POST') {
                 $controller = new \App\Controllers\AuthController();
                 $controller->login();
+            }
+            break;
+
+        case '/register':
+            if ($requestMethod === 'GET') {
+                require __DIR__ . '/../src/Views/auth/register.php';
+            } elseif ($requestMethod === 'POST') {
+                $controller = new \App\Controllers\AuthController();
+                $controller->register();
             }
             break;
 
@@ -72,6 +82,18 @@ try {
                 $controller = new \App\Controllers\AiGeneratorController();
                 $controller->generate();
             }
+            break;
+
+        case '/feedback':
+            if ($requestMethod === 'POST') {
+                $controller = new \App\Controllers\CustomerCareController();
+                $controller->submitFeedback();
+            }
+            break;
+
+        case '/api/tutorial-url':
+            $controller = new \App\Controllers\CustomerCareController();
+            $controller->getTutorialUrl();
             break;
 
         // Admin routes
@@ -115,6 +137,29 @@ try {
                 $controller = new \App\Controllers\AdminController();
                 $controller->updateUserStatus();
             }
+            break;
+
+        // Checkout routes
+        case '/webhook/stripe':
+            $controller = new \App\Controllers\StripeWebhookController();
+            $controller->handle();
+            break;
+
+        case '/checkout':
+            $controller = new \App\Controllers\CheckoutController();
+            $controller->index();
+            break;
+
+        case '/checkout/create-session':
+            if ($requestMethod === 'POST') {
+                $controller = new \App\Controllers\CheckoutController();
+                $controller->createSession();
+            }
+            break;
+
+        case '/checkout/success':
+            $controller = new \App\Controllers\CheckoutController();
+            $controller->success();
             break;
 
         // 404
