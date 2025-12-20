@@ -17,7 +17,7 @@ require_once __DIR__ . '/../layouts/header.php';
                 </p>
                 <div class="space-y-4">
                     <p class="text-white font-bold text-sm">Envie um e-mail para:</p>
-                    <p class="text-emerald-400 font-black text-lg select-all">suporte@gptgov.com.br</p>
+                    <p class="text-emerald-400 font-black text-lg select-all">joabeantonio@gmail.com</p>
                 </div>
             </div>
 

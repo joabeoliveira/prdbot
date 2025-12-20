@@ -83,6 +83,13 @@ try {
             $controller->logout();
             break;
 
+        case '/auth/set-initial-password':
+            if ($requestMethod === 'POST') {
+                $controller = new \App\Controllers\AuthController();
+                $controller->setInitialPassword();
+            }
+            break;
+
         case '/forgot-password':
             require __DIR__ . '/../src/Views/auth/forgot_password.php';
             break;

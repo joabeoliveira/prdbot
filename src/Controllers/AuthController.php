@@ -204,4 +204,42 @@ class AuthController
     {
         return $_SESSION['user_id'] ?? null;
     }
+
+    /**
+     * Set initial password for guest buyers
+     */
+    public function setInitialPassword(): void
+    {
+        header('Content-Type: application/json');
+        
+        $userId = $_POST['user_id'] ?? '';
+        $token = $_POST['verify_token'] ?? '';
+        $password = $_POST['password'] ?? '';
+
+        if (empty($userId) || empty($token) || strlen($password) < 6) {
+            echo json_encode(['success' => false, 'message' => 'Dados inválidos ou senha muito curta']);
+            return;
+        }
+
+        $user = $this->userModel->findById($userId);
+        
+        // Security check: Verify if the token in DB (phone field) matches the one from URL
+        if (!$user || $user['phone'] !== $token) {
+            echo json_encode(['success' => false, 'message' => 'Sessão de verificação inválida ou expirada']);
+            return;
+        }
+
+        // Update password and clear the temporary token (phone field)
+        $this->userModel->update($userId, [
+            'password' => $password,
+            'phone' => null // Clear the token
+        ]);
+
+        // Auto login
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['user_email'] = $user['email'];
+        $_SESSION['user_role'] = $user['role'];
+
+        echo json_encode(['success' => true, 'message' => 'Senha definida com sucesso']);
+    }
 }

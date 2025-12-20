@@ -56,19 +56,76 @@ $creditsAdded = $creditsMap[strtolower($planName)] ?? 10;
                         </span>
                     </a>
                 </div>
-            <?php else: ?>
-                <div class="space-y-4">
-                    <div class="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-4 text-left">
-                        <p class="text-blue-400 text-xs font-bold uppercase mb-2">Próximos Passos:</p>
-                        <p class="text-zinc-300 text-xs leading-relaxed">
-                            Como você não estava logado, criamos uma conta automática com o e-mail da compra. Use a função <strong>"Esqueci minha senha"</strong> no login para acessar pela primeira vez.
-                        </p>
+            <?php else: 
+                $userBySession = null;
+                $sessionId = $_GET['session_id'] ?? null;
+                if ($sessionId) {
+                    $db = \App\Config\Database::getConnection();
+                    $stmt = $db->prepare("SELECT * FROM users WHERE phone = :sid LIMIT 1");
+                    $stmt->execute(['sid' => $sessionId]);
+                    $userBySession = $stmt->fetch();
+                }
+            ?>
+                <?php if ($userBySession): ?>
+                    <div class="space-y-4">
+                        <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 text-left">
+                            <p class="text-emerald-400 text-xs font-bold uppercase mb-2">Finalize seu Cadastro:</p>
+                            <p class="text-zinc-300 text-xs leading-relaxed">
+                                Identificamos sua compra para <strong><?= $userBySession['email'] ?></strong>. <br>Defina sua senha abaixo para acessar seus créditos agora mesmo.
+                            </p>
+                        </div>
+                        
+                        <form id="setPasswordForm" class="space-y-4">
+                            <input type="hidden" name="user_id" value="<?= $userBySession['id'] ?>">
+                            <input type="hidden" name="verify_token" value="<?= $sessionId ?>">
+                            <div class="text-left">
+                                <label class="block text-xs font-bold text-zinc-500 uppercase mb-2 ml-1">Crie sua Senha</label>
+                                <input type="password" name="password" required placeholder="Mínimo 6 caracteres" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                            </div>
+                            <button type="submit" class="w-full py-4 rounded-xl gradient-emerald text-white font-black shadow-lg hover:shadow-emerald-500/30 transition-all">
+                                Salvar e Abrir Dashboard
+                            </button>
+                        </form>
                     </div>
-                    
-                    <a href="/login" class="group relative w-full flex justify-center py-4 px-4 border border-zinc-700 text-sm font-black rounded-xl text-white hover:bg-zinc-800 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]">
-                        Ir para Login
-                    </a>
-                </div>
+
+                    <script>
+                        document.getElementById('setPasswordForm').addEventListener('submit', async (e) => {
+                            e.preventDefault();
+                            const formData = new FormData(e.target);
+                            showLoading();
+                            
+                            try {
+                                const response = await fetch('/auth/set-initial-password', {
+                                    method: 'POST',
+                                    body: new URLSearchParams(formData)
+                                });
+                                const data = await response.json();
+                                hideLoading();
+                                if (data.success) {
+                                    showToast('Senha definida com sucesso!', 'success');
+                                    setTimeout(() => window.location.href = '/dashboard', 1000);
+                                } else {
+                                    showToast(data.message || 'Erro ao salvar senha', 'error');
+                                }
+                            } catch (err) {
+                                hideLoading();
+                                showToast('Erro de conexão', 'error');
+                            }
+                        });
+                    </script>
+                <?php else: ?>
+                    <div class="space-y-4">
+                        <div class="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-4 text-left">
+                            <p class="text-blue-400 text-xs font-bold uppercase mb-2">Próximos Passos:</p>
+                            <p class="text-zinc-300 text-xs leading-relaxed">
+                                Se você acabou de comprar, confira seu e-mail para as instruções de acesso ou use o botão de login para entrar.
+                            </p>
+                        </div>
+                        <a href="/login" class="group relative w-full flex justify-center py-4 px-4 border border-zinc-700 text-sm font-black rounded-xl text-white hover:bg-zinc-800 transition-all duration-200">
+                            Ir para Login
+                        </a>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
             
             <p class="mt-6 text-xs text-zinc-600">

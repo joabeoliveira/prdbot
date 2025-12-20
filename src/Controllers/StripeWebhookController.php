@@ -73,14 +73,14 @@ class StripeWebhookController
             $user = $this->userModel->findByEmail($customerEmail);
             if ($user) {
                 $userId = $user['id'];
+                // Update phone with current session_id for security verification on success page
+                $this->userModel->update($userId, ['phone' => $session['id']]);
             } else {
                 // Create account for guest buyer
-                // Use random strong password for security
                 $tempPassword = bin2hex(random_bytes(8));
-                $userId = $this->userModel->create($customerEmail, $tempPassword, 'subscriber', 0, $session['customer_details']['name'] ?? 'Guest Buyer');
-                error_log("Stripe Webhook: Created new account for $customerEmail");
-                
-                // TODO: Send welcome email with $tempPassword or instructions to reset password
+                // Use 'phone' field to store session_id for verification
+                $userId = $this->userModel->create($customerEmail, $tempPassword, 'subscriber', 0, $session['customer_details']['name'] ?? 'Guest Buyer', $session['id']);
+                error_log("Stripe Webhook: Created new account for $customerEmail with session verification.");
             }
         }
 
