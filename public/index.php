@@ -11,9 +11,14 @@ session_start();
 // Load environment variables
 require_once __DIR__ . '/../src/Config/env.php';
 
-// Temporarily force display_errors for debugging 500 on Vercel
-error_reporting(E_ALL);
-ini_set('display_errors', '1');
+// Error reporting based on environment
+if (($_ENV['APP_ENV'] ?? 'production') === 'development' || ($_ENV['APP_DEBUG'] ?? 'false') === 'true') {
+    error_reporting(E_ALL);
+    ini_set('display_errors', '1');
+} else {
+    error_reporting(0);
+    ini_set('display_errors', '0');
+}
 
 // Autoloader
 spl_autoload_register(function ($class) {
