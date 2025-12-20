@@ -49,13 +49,14 @@ class CheckoutController
         $userId = AuthController::getCurrentUserId();
         
         $plans = [
-            'individual' => $_ENV['STRIPE_PLAN_INDIVIDUAL_URL'] ?? getenv('STRIPE_PLAN_INDIVIDUAL_URL'),
-            'professional' => $_ENV['STRIPE_PLAN_PROFESSIONAL_URL'] ?? getenv('STRIPE_PLAN_PROFESSIONAL_URL'),
-            'team' => $_ENV['STRIPE_PLAN_TEAM_URL'] ?? getenv('STRIPE_PLAN_TEAM_URL')
+            'individual' => $_ENV['STRIPE_PLAN_INDIVIDUAL_URL'] ?? getenv('STRIPE_PLAN_INDIVIDUAL_URL') ?: null,
+            'professional' => $_ENV['STRIPE_PLAN_PROFESSIONAL_URL'] ?? getenv('STRIPE_PLAN_PROFESSIONAL_URL') ?: null,
+            'team' => $_ENV['STRIPE_PLAN_TEAM_URL'] ?? getenv('STRIPE_PLAN_TEAM_URL') ?: null
         ];
         
-        if (!isset($plans[$planKey])) {
-            header('Location: /checkout');
+        if (empty($planKey) || !isset($plans[$planKey]) || empty($plans[$planKey])) {
+            error_log("Checkout Error: Plan URL for '$planKey' is missing or invalid.");
+            header('Location: /checkout?error=invalid_plan');
             exit;
         }
 
