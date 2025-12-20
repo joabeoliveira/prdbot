@@ -44,17 +44,17 @@
 ## 🚧 Próximos Passos (Views)
 
 ### Views Pendentes:
-- ⏳ src/Views/layouts/header.php
-- ⏳ src/Views/layouts/footer.php
-- ⏳ src/Views/auth/login.php
-- ⏳ src/Views/admin/dashboard.php
-- ⏳ src/Views/admin/settings.php
-- ⏳ src/Views/admin/users.php
-- ⏳ src/Views/user/dashboard.php
+- ✅ src/Views/layouts/header.php
+- ✅ src/Views/layouts/footer.php
+- ✅ src/Views/auth/login.php
+- ✅ src/Views/admin/dashboard.php
+- ✅ src/Views/admin/settings.php
+- ✅ src/Views/admin/users.php
+- ✅ src/Views/user/dashboard.php
 
 ### Assets:
-- ⏳ public/css/style.css (estilização customizada)
-- ⏳ public/js/app.js (funcionalidades JS)
+- ✅ public/css/style.css (estilização customizada)
+- ✅ public/js/app.js (funcionalidades JS)
 
 ---
 
@@ -76,9 +76,9 @@ prdbot/
 │   ├── index.php ✅ (Router)
 │   ├── .htaccess ✅
 │   ├── css/
-│   │   └── style.css ⏳
+│   │   └── style.css ✅
 │   └── js/
-│       └── app.js ⏳
+│       └── app.js ✅
 │
 └── 📂 src/
     ├── Config/
@@ -101,18 +101,18 @@ prdbot/
     │   ├── GeminiService.php ✅
     │   └── N8nService.php ✅
     │
-    └── Views/ ⏳
+    └── Views/ ✅
         ├── layouts/
-        │   ├── header.php ⏳
-        │   └── footer.php ⏳
+        │   ├── header.php ✅
+        │   └── footer.php ✅
         ├── auth/
-        │   └── login.php ⏳
+        │   └── login.php ✅
         ├── admin/
-        │   ├── dashboard.php ⏳
-        │   ├── settings.php ⏳
-        │   └── users.php ⏳
+        │   ├── dashboard.php ✅
+        │   ├── settings.php ✅
+        │   └── users.php ✅
         └── user/
-            └── dashboard.php ⏳
+            └── dashboard.php ✅
 ```
 
 ---
@@ -126,9 +126,9 @@ prdbot/
 - Config: 2/2 ✅
 - Database: 1/1 ✅
 
-**Frontend**: 0% ⏳
-- Views: 0/7
-- Assets: 0/2
+**Frontend**: 100% ✅
+- Views: 7/7 ✅
+- Assets: 2/2 ✅
 
 **Infraestrutura**: 100% ✅
 - Docker: ✅
@@ -148,10 +148,11 @@ prdbot/
    - Middlewares de proteção
 
 2. **Gestão de Usuários**
-   - CRUD completo
-   - Sistema de créditos
-   - Status de assinatura
-   - Bloqueio/ativação
+   - CRUD completo (Add, Edit, Delete) ✅
+   - Captura de Nome e Telefone no Registro ✅
+   - Sistema de créditos (Add, Set) ✅
+   - Status de assinatura (Ativo/Inativo) ✅
+   - Gerenciamento de Role (Admin/Subscriber) ✅
 
 3. **Geração de PRDs**
    - Integração OpenAI
@@ -196,19 +197,20 @@ Estatísticas do Admin filtradas para mostrar dados apenas de clientes reais.
 🛡️ Próximos Passos: Check-list de Produção e Segurança
 Ao decidirmos subir para produção, precisaremos atacar estes pontos críticos:
 
-1. Segurança do Webhook (Crucial)
-Ajuste: Ativar a verificação de assinatura (Stripe-Signature).
-Por que: Atualmente, qualquer pessoa que saiba a URL do seu webhook poderia simular pagamentos e ganhar créditos grátis. Precisamos usar o WEBHOOK_SECRET do Stripe para validar cada requisição.
-2. Ambiente e Erros
-Ajuste: No 
-public/index.php
-, mudar display_errors para 0.
-Por que: Mostrar erros detalhados em produção pode expor caminhos do servidor e chaves de banco de dados para hackers.
-3. Proteção Anti-Spam (CSRF e Rate Limit)
-Ajuste: Adicionar tokens CSRF nos formulários e um limite de tentativas no feedback.
-Por que: Evita que robôs mal-intencionados inundem seu sistema com sugestões falsas ou tentem "forçar" o login.
-4. Migração para "Live Mode" no Stripe
-Ajuste: Trocar as chaves sk_test_... por sk_live_... e usar links de pagamento reais.
-Ajuste: Configurar o domínio oficial (HTTPS) no painel do Stripe para os redirecionamentos de sucesso/cancelamento.
+1. Segurança do Webhook (Crucial) ✅
+   - Ajuste: Ativação da verificação de assinatura (Stripe-Signature).
+   - Status: Implementado no StripeWebhookController usando SecurityService.
+
+2. Ambiente e Erros ✅
+   - Ajuste: No public/index.php, mudar display_errors baseado no APP_ENV.
+   - Status: Implementado. Desativado em produção por padrão.
+
+3. Proteção Anti-Spam (CSRF e Rate Limit) ✅
+   - Ajuste: Adicionado tokens CSRF globais e limite de 1 min no feedback.
+   - Status: Concluído.
+
+4. Migração para "Live Mode" no Stripe ✅
+   - Ajuste: Código refatorado para usar variáveis de ambiente (.env) para links de pagamento e segredos.
+   - Status: Concluído. O administrador deve configurar o .env com as chaves reais ao fazer o deploy.
 5. Otimização de Imagens e Ativos
 Ajuste: Garantir que o logo e as poucas imagens estejam otimizados para carregamento ultra-rápido.

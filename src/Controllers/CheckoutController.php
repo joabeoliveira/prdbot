@@ -26,19 +26,19 @@ class CheckoutController
                 'name' => 'Individual',
                 'credits' => 10,
                 'price' => 10.00,
-                'url' => 'https://buy.stripe.com/5kQbJ1gJH2sxgpT3m81Fe00'
+                'url' => $_ENV['STRIPE_PLAN_INDIVIDUAL_URL'] ?? 'https://buy.stripe.com/5kQbJ1gJH2sxgpT3m81Fe00'
             ],
             'professional' => [
                 'name' => 'Profissional',
                 'credits' => 30,
                 'price' => 24.90,
-                'url' => 'https://buy.stripe.com/7sY00j2SR9UZb5z9Kw1Fe01'
+                'url' => $_ENV['STRIPE_PLAN_PROFESSIONAL_URL'] ?? 'https://buy.stripe.com/7sY00j2SR9UZb5z9Kw1Fe01'
             ],
             'team' => [
                 'name' => 'Equipe',
                 'credits' => 50,
                 'price' => 39.90,
-                'url' => 'https://buy.stripe.com/bJedR9dxvc376Pj7Co1Fe02'
+                'url' => $_ENV['STRIPE_PLAN_TEAM_URL'] ?? 'https://buy.stripe.com/bJedR9dxvc376Pj7Co1Fe02'
             ]
         ];
 
@@ -53,9 +53,9 @@ class CheckoutController
         $userId = AuthController::getCurrentUserId();
         
         $plans = [
-            'individual' => 'https://buy.stripe.com/5kQbJ1gJH2sxgpT3m81Fe00',
-            'professional' => 'https://buy.stripe.com/7sY00j2SR9UZb5z9Kw1Fe01',
-            'team' => 'https://buy.stripe.com/bJedR9dxvc376Pj7Co1Fe02'
+            'individual' => $_ENV['STRIPE_PLAN_INDIVIDUAL_URL'] ?? 'https://buy.stripe.com/5kQbJ1gJH2sxgpT3m81Fe00',
+            'professional' => $_ENV['STRIPE_PLAN_PROFESSIONAL_URL'] ?? 'https://buy.stripe.com/7sY00j2SR9UZb5z9Kw1Fe01',
+            'team' => $_ENV['STRIPE_PLAN_TEAM_URL'] ?? 'https://buy.stripe.com/bJedR9dxvc376Pj7Co1Fe02'
         ];
         
         if (!isset($plans[$planKey])) {
@@ -65,7 +65,7 @@ class CheckoutController
 
         $stripeUrl = $plans[$planKey];
         // Pass user ID to identify payment in webhook
-        $redirectUrl = $stripeUrl . "?client_reference_id=" . $userId;
+        $redirectUrl = $stripeUrl . (strpos($stripeUrl, '?') !== false ? '&' : '?') . "client_reference_id=" . $userId;
         
         header('Location: ' . $redirectUrl);
     }

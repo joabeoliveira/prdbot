@@ -23,6 +23,14 @@ class AuthController
     {
         header('Content-Type: application/json');
 
+        // Verify CSRF Token
+        $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['csrf_token'] ?? null;
+        if (!\App\Services\SecurityService::validateCsrfToken($token)) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+            return;
+        }
+
         $email = $_POST['email'] ?? '';
         $password = $_POST['password'] ?? '';
 
@@ -88,13 +96,23 @@ class AuthController
     {
         header('Content-Type: application/json');
 
+        // Verify CSRF Token
+        $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['csrf_token'] ?? null;
+        if (!\App\Services\SecurityService::validateCsrfToken($token)) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+            return;
+        }
+
         $email = $_POST['email'] ?? '';
         $password = $_POST['password'] ?? '';
+        $name = $_POST['name'] ?? '';
+        $phone = $_POST['phone'] ?? '';
 
         // Validation
-        if (empty($email) || empty($password)) {
+        if (empty($email) || empty($password) || empty($name)) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Email e senha são obrigatórios']);
+            echo json_encode(['success' => false, 'message' => 'Nome, Email e Senha são obrigatórios']);
             return;
         }
 
@@ -106,7 +124,7 @@ class AuthController
         }
 
         // Create user with 1 free credit for trial
-        $userId = $this->userModel->create($email, $password, 'subscriber', 1);
+        $userId = $this->userModel->create($email, $password, 'subscriber', 1, $name, $phone);
 
         if (!$userId) {
             http_response_code(500);

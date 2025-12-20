@@ -45,13 +45,13 @@ class User
     /**
      * Create new user
      */
-    public function create(string $email, string $password, string $role = 'subscriber', int $initialCredits = 1): ?string
+    public function create(string $email, string $password, string $role = 'subscriber', int $initialCredits = 1, ?string $name = null, ?string $phone = null): ?string
     {
         $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
         
         $stmt = $this->db->prepare("
-            INSERT INTO users (email, password, role, credits, subscription_status)
-            VALUES (:email, :password, :role, :credits, 'trial')
+            INSERT INTO users (email, password, role, credits, subscription_status, name, phone)
+            VALUES (:email, :password, :role, :credits, 'trial', :name, :phone)
             RETURNING id
         ");
         
@@ -59,11 +59,48 @@ class User
             'email' => $email,
             'password' => $hashedPassword,
             'role' => $role,
-            'credits' => $initialCredits
+            'credits' => $initialCredits,
+            'name' => $name,
+            'phone' => $phone
         ]);
         
         $result = $stmt->fetch();
         return $result['id'] ?? null;
+    }
+
+    /**
+     * Update user details
+     */
+    public function update(string $id, array $data): bool
+    {
+        $fields = [];
+        $params = ['id' => $id];
+
+        foreach ($data as $key => $value) {
+            if ($key === 'password') {
+                $fields[] = "password = :password";
+                $params['password'] = password_hash($value, PASSWORD_BCRYPT);
+            } else {
+                $fields[] = "$key = :$key";
+                $params[$key] = $value;
+            }
+        }
+
+        if (empty($fields)) return false;
+
+        $sql = "UPDATE users SET " . implode(', ', $fields) . " WHERE id = :id";
+        $stmt = $this->db->prepare($sql);
+        
+        return $stmt->execute($params);
+    }
+
+    /**
+     * Delete user
+     */
+    public function delete(string $id): bool
+    {
+        $stmt = $this->db->prepare("DELETE FROM users WHERE id = :id");
+        return $stmt->execute(['id' => $id]);
     }
 
     /**
@@ -80,7 +117,7 @@ class User
     public function getAll(): array
     {
         $stmt = $this->db->query("
-            SELECT id, email, role, credits, subscription_status, created_at
+            SELECT id, email, name, phone, role, credits, subscription_status, created_at
             FROM users
             ORDER BY created_at DESC
         ");

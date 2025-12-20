@@ -45,14 +45,18 @@ $users = $data['users'] ?? [];
 
     <!-- Main Content -->
     <main class="flex-1 p-8 overflow-y-auto">
-        <header class="flex justify-between items-center mb-12 fade-in">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 fade-in space-y-4 md:space-y-0">
             <div>
                 <h1 class="text-4xl font-black text-white tracking-tight">Gerenciar Usuários</h1>
                 <p class="text-gray-500 font-medium mt-1">Controle de acessos, créditos e status do sistema</p>
             </div>
-            <div class="flex items-center space-x-4 glass p-2 rounded-2xl border border-zinc-800">
-                <div class="bg-zinc-800 p-2 rounded-xl text-primary-400 font-bold text-xs uppercase">Users Management</div>
-            </div>
+            <button 
+                onclick="openUserModal()"
+                class="flex items-center space-x-2 px-6 py-3.5 gradient-emerald text-white rounded-2xl font-black uppercase tracking-widest text-xs hover:shadow-xl hover:shadow-emerald-900/30 transition-all transform hover:scale-[1.02]"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+                <span>Novo Usuário</span>
+            </button>
         </header>
 
         <!-- Users Table -->
@@ -71,12 +75,12 @@ $users = $data['users'] ?? [];
                     <table class="w-full text-left">
                         <thead class="bg-zinc-900/50">
                             <tr class="text-gray-500 text-xs font-black uppercase tracking-[0.2em] border-b border-zinc-800">
-                                <th class="px-8 py-6">Usuário</th>
-                                <th class="px-8 py-6">Role</th>
-                                <th class="px-8 py-6 text-center">Créditos</th>
-                                <th class="px-8 py-6">Status</th>
-                                <th class="px-8 py-6">Cadastro</th>
-                                <th class="px-8 py-6 text-right">Ações</th>
+                                <th class="px-8 py-6 text-[10px]">Usuário / ID</th>
+                                <th class="px-8 py-6 text-[10px]">Nome / Tel</th>
+                                <th class="px-8 py-6 text-[10px]">Cargo</th>
+                                <th class="px-8 py-6 text-center text-[10px]">Créditos</th>
+                                <th class="px-8 py-6 text-[10px]">Status</th>
+                                <th class="px-8 py-6 text-right text-[10px]">Ações</th>
                             </tr>
                         </thead>
                         <tbody class="text-gray-300 divide-y divide-zinc-800/50">
@@ -85,26 +89,32 @@ $users = $data['users'] ?? [];
                                     <!-- User Info -->
                                     <td class="px-8 py-6">
                                         <div class="flex items-center">
-                                            <div class="h-12 w-12 flex-shrink-0">
-                                                <div class="h-12 w-12 rounded-2xl gradient-emerald flex items-center justify-center text-white font-black text-lg shadow-lg">
+                                            <div class="h-10 w-10 flex-shrink-0">
+                                                <div class="h-10 w-10 rounded-xl gradient-emerald flex items-center justify-center text-white font-black text-base shadow-lg">
                                                     <?= strtoupper(substr($user['email'], 0, 1)) ?>
                                                 </div>
                                             </div>
                                             <div class="ml-4">
-                                                <div class="text-base font-black text-white group-hover:text-primary-400 transition-colors"><?= htmlspecialchars($user['email']) ?></div>
-                                                <div class="text-[10px] font-black text-zinc-600 tracking-widest uppercase mt-1"><?= htmlspecialchars($user['id']) ?></div>
+                                                <div class="text-sm font-black text-white group-hover:text-primary-400 transition-colors"><?= htmlspecialchars($user['email']) ?></div>
+                                                <div class="text-[9px] font-black text-zinc-600 tracking-widest uppercase mt-0.5"><?= htmlspecialchars($user['id']) ?></div>
                                             </div>
                                         </div>
+                                    </td>
+
+                                    <!-- Name/Phone -->
+                                    <td class="px-8 py-6">
+                                        <div class="text-sm font-bold text-gray-400"><?= htmlspecialchars($user['name'] ?: 'N/A') ?></div>
+                                        <div class="text-[10px] text-zinc-600 font-medium"><?= htmlspecialchars($user['phone'] ?: 'N/A') ?></div>
                                     </td>
 
                                     <!-- Role -->
                                     <td class="px-8 py-6">
                                         <?php if ($user['role'] === 'admin'): ?>
-                                            <span class="px-4 py-1.5 inline-flex text-[10px] font-black uppercase tracking-widest rounded-full bg-primary-900/30 text-primary-400 border border-primary-700/30">
+                                            <span class="px-3 py-1 inline-flex text-[9px] font-black uppercase tracking-widest rounded-lg bg-primary-900/30 text-primary-400 border border-primary-700/30">
                                                 👑 Admin
                                             </span>
                                         <?php else: ?>
-                                            <span class="px-4 py-1.5 inline-flex text-[10px] font-black uppercase tracking-widest rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">
+                                            <span class="px-3 py-1 inline-flex text-[9px] font-black uppercase tracking-widest rounded-lg bg-zinc-800 text-zinc-500 border border-zinc-700">
                                                 👤 User
                                             </span>
                                         <?php endif; ?>
@@ -112,14 +122,14 @@ $users = $data['users'] ?? [];
 
                                     <!-- Credits -->
                                     <td class="px-8 py-6 text-center">
-                                        <div class="flex items-center justify-center space-x-3">
-                                            <span class="text-lg font-black text-white"><?= $user['credits'] ?></span>
+                                        <div class="flex items-center justify-center space-x-2">
+                                            <span class="text-base font-black text-white"><?= $user['credits'] ?></span>
                                             <button 
                                                 onclick="openCreditsModal('<?= $user['id'] ?>', '<?= htmlspecialchars($user['email']) ?>', <?= $user['credits'] ?>)"
-                                                class="h-8 w-8 rounded-lg bg-zinc-800 border border-zinc-700 text-primary-400 hover:bg-zinc-700 hover:text-white transition-all flex items-center justify-center"
+                                                class="opacity-0 group-hover:opacity-100 h-7 w-7 rounded-lg bg-zinc-800 border border-zinc-700 text-primary-400 hover:bg-zinc-700 hover:text-white transition-all flex items-center justify-center"
                                                 title="Editar créditos"
                                             >
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                                 </svg>
                                             </button>
@@ -128,34 +138,35 @@ $users = $data['users'] ?? [];
 
                                     <!-- Status -->
                                     <td class="px-8 py-6">
-                                        <?php if ($user['subscription_status'] === 'active'): ?>
-                                            <span class="px-4 py-1.5 inline-flex text-[10px] font-black uppercase tracking-widest rounded-full bg-emerald-900/30 text-emerald-400 border border-emerald-700/30">
-                                                ✓ Ativo
-                                            </span>
-                                        <?php else: ?>
-                                            <span class="px-4 py-1.5 inline-flex text-[10px] font-black uppercase tracking-widest rounded-full bg-red-900/30 text-red-400 border border-red-700/30">
-                                                ✗ Bloqueado
-                                            </span>
-                                        <?php endif; ?>
-                                    </td>
-
-                                    <!-- Created At -->
-                                    <td class="px-8 py-6 text-sm font-bold text-zinc-500">
-                                        <?= date('d/m/Y', strtotime($user['created_at'])) ?>
+                                        <button 
+                                            onclick="toggleUserStatus('<?= $user['id'] ?>', '<?= $user['subscription_status'] ?>')"
+                                            class="px-3 py-1 inline-flex text-[9px] font-black uppercase tracking-widest rounded-lg border transition-all <?= $user['subscription_status'] === 'active' ? 'bg-emerald-900/20 text-emerald-400 border-emerald-700/30 hover:bg-emerald-900/40' : 'bg-red-900/20 text-red-400 border-red-700/30 hover:bg-red-900/40' ?>"
+                                        >
+                                            <?= $user['subscription_status'] === 'active' ? '✓ Ativo' : '✗ Bloqueado' ?>
+                                        </button>
                                     </td>
 
                                     <!-- Actions -->
                                     <td class="px-8 py-6 text-right">
-                                        <?php if ($user['role'] !== 'admin'): ?>
+                                        <div class="flex items-center justify-end space-x-2">
                                             <button 
-                                                onclick="toggleUserStatus('<?= $user['id'] ?>', '<?= $user['subscription_status'] ?>')"
-                                                class="px-4 py-2 rounded-xl border font-black text-[10px] uppercase tracking-widest transition-all <?= $user['subscription_status'] === 'active' ? 'border-red-900/50 text-red-500 hover:bg-red-900/20' : 'border-emerald-900/50 text-emerald-500 hover:bg-emerald-900/20' ?>"
+                                                onclick='openUserModal(<?= json_encode($user) ?>)'
+                                                class="p-2 rounded-xl bg-zinc-800 border border-zinc-700 text-blue-400 hover:bg-blue-900/20 transition-all shadow-lg"
+                                                title="Editar Usuário"
                                             >
-                                                <?= $user['subscription_status'] === 'active' ? '🔒 Bloquear' : '🔓 Ativar' ?>
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                             </button>
-                                        <?php else: ?>
-                                            <span class="text-zinc-700 text-[10px] font-black uppercase tracking-widest">Master Admin</span>
-                                        <?php endif; ?>
+                                            
+                                            <?php if ($user['role'] !== 'admin'): ?>
+                                                <button 
+                                                    onclick="deleteUser('<?= $user['id'] ?>', '<?= htmlspecialchars($user['email']) ?>')"
+                                                    class="p-2 rounded-xl bg-zinc-800 border border-zinc-700 text-red-500 hover:bg-red-900/20 transition-all shadow-lg"
+                                                    title="Excluir Usuário"
+                                                >
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                                </button>
+                                            <?php endif; ?>
+                                        </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -165,6 +176,68 @@ $users = $data['users'] ?? [];
             <?php endif; ?>
         </div>
     </main>
+</div>
+
+<!-- User Create/Edit Modal -->
+<div id="userModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+    <div class="glass rounded-[2.5rem] shadow-2xl p-10 max-w-2xl w-full border border-zinc-800 fade-in overflow-y-auto max-h-[90vh]">
+        <div class="flex items-center justify-between mb-8">
+            <h3 class="text-2xl font-black text-white tracking-tight" id="userModalTitle">Novo Usuário</h3>
+            <button onclick="closeUserModal()" class="text-zinc-500 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        
+        <form id="userForm" class="space-y-6">
+            <input type="hidden" id="formUserId" name="user_id">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Name -->
+                <div>
+                    <label class="block text-xs font-black text-zinc-500 uppercase tracking-widest mb-3">Nome Completo</label>
+                    <input type="text" id="userName" name="name" required class="w-full px-5 py-4 bg-zinc-900 border border-zinc-800 text-white rounded-xl focus:ring-2 focus:ring-primary-500 transition-all">
+                </div>
+                
+                <!-- Email -->
+                <div>
+                    <label class="block text-xs font-black text-zinc-500 uppercase tracking-widest mb-3">Email</label>
+                    <input type="email" id="userEmail" name="email" required class="w-full px-5 py-4 bg-zinc-900 border border-zinc-800 text-white rounded-xl focus:ring-2 focus:ring-primary-500 transition-all">
+                </div>
+                
+                <!-- Phone -->
+                <div>
+                    <label class="block text-xs font-black text-zinc-500 uppercase tracking-widest mb-3">Telefone / WhatsApp</label>
+                    <input type="text" id="userPhone" name="phone" class="w-full px-5 py-4 bg-zinc-900 border border-zinc-800 text-white rounded-xl focus:ring-2 focus:ring-primary-500 transition-all">
+                </div>
+                
+                <!-- Password -->
+                <div>
+                    <label class="block text-xs font-black text-zinc-500 uppercase tracking-widest mb-3" id="passwordLabel">Senha</label>
+                    <input type="password" id="userPassword" name="password" class="w-full px-5 py-4 bg-zinc-900 border border-zinc-800 text-white rounded-xl focus:ring-2 focus:ring-primary-500 transition-all" placeholder="Deixe vazio para manter atual">
+                </div>
+
+                <!-- Role -->
+                <div>
+                    <label class="block text-xs font-black text-zinc-500 uppercase tracking-widest mb-3">Cargo</label>
+                    <select id="userRole" name="role" class="w-full px-5 py-4 bg-zinc-900 border border-zinc-800 text-white rounded-xl focus:ring-2 focus:ring-primary-500 transition-all appearance-none">
+                        <option value="subscriber">👤 Usuário Padrão</option>
+                        <option value="admin">👑 Administrador</option>
+                    </select>
+                </div>
+
+                <!-- Credits -->
+                <div>
+                    <label class="block text-xs font-black text-zinc-500 uppercase tracking-widest mb-3">Créditos Iniciais</label>
+                    <input type="number" id="userCredits" name="credits" value="10" required class="w-full px-5 py-4 bg-zinc-900 border border-zinc-800 text-white rounded-xl focus:ring-2 focus:ring-primary-500 transition-all">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 pt-4">
+                <button type="button" onclick="closeUserModal()" class="px-6 py-4 bg-zinc-800 border border-zinc-700 rounded-2xl text-zinc-400 font-black uppercase tracking-widest text-[10px] hover:bg-zinc-700 hover:text-white transition-all">Cancelar</button>
+                <button type="submit" class="px-6 py-4 gradient-emerald text-white rounded-2xl font-black uppercase tracking-widest text-[10px] hover:shadow-xl transition-all transform hover:scale-[1.02]">Salvar Usuário</button>
+            </div>
+        </form>
+    </div>
 </div>
 
 <!-- Credits Modal -->
@@ -239,6 +312,99 @@ $users = $data['users'] ?? [];
 </div>
 
 <script>
+    function openUserModal(user = null) {
+        const modal = document.getElementById('userModal');
+        const form = document.getElementById('userForm');
+        const title = document.getElementById('userModalTitle');
+        const passwordLabel = document.getElementById('passwordLabel');
+        const passwordInput = document.getElementById('userPassword');
+        
+        form.reset();
+        
+        if (user) {
+            title.textContent = 'Editar Usuário';
+            document.getElementById('formUserId').value = user.id;
+            document.getElementById('userName').value = user.name || '';
+            document.getElementById('userEmail').value = user.email || '';
+            document.getElementById('userPhone').value = user.phone || '';
+            document.getElementById('userRole').value = user.role;
+            document.getElementById('userCredits').value = user.credits;
+            passwordLabel.textContent = 'Nova Senha (opcional)';
+            passwordInput.required = false;
+        } else {
+            title.textContent = 'Novo Usuário';
+            document.getElementById('formUserId').value = '';
+            passwordLabel.textContent = 'Senha';
+            passwordInput.required = true;
+        }
+        
+        modal.classList.remove('hidden');
+    }
+
+    function closeUserModal() {
+        document.getElementById('userModal').classList.add('hidden');
+    }
+
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const userId = formData.get('user_id');
+        const endpoint = userId ? '/admin/update-user' : '/admin/store-user';
+        
+        showLoading();
+        
+        try {
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(formData)
+            });
+            
+            const data = await response.json();
+            hideLoading();
+            
+            if (data.success) {
+                showToast(data.message, 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast(data.message || 'Erro ao processar usuário', 'error');
+            }
+        } catch (error) {
+            hideLoading();
+            showToast('Erro de conexão', 'error');
+        }
+    });
+
+    async function deleteUser(userId, email) {
+        if (!confirm(`Tem certeza que deseja EXCLUIR permanentemente o usuário ${email}? Esta ação não pode ser desfeita.`)) {
+            return;
+        }
+
+        showLoading();
+        
+        try {
+            const response = await fetch('/admin/delete-user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ user_id: userId })
+            });
+            
+            const data = await response.json();
+            hideLoading();
+            
+            if (data.success) {
+                showToast(data.message, 'success');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast(data.message || 'Erro ao excluir usuário', 'error');
+            }
+        } catch (error) {
+            hideLoading();
+            showToast('Erro de conexão', 'error');
+        }
+    }
+
+    // Credits Modal Logic
     function openCreditsModal(userId, email, currentCredits) {
         document.getElementById('modalUserId').value = userId;
         document.getElementById('modalUserEmail').textContent = email;
@@ -253,11 +419,9 @@ $users = $data['users'] ?? [];
 
     document.getElementById('creditsForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        
         const userId = document.getElementById('modalUserId').value;
         const action = document.getElementById('creditsAction').value;
-        const amountValue = document.getElementById('creditsAmount').value;
-        const amount = parseInt(amountValue);
+        const amount = parseInt(document.getElementById('creditsAmount').value);
         
         if (isNaN(amount) || amount < 0) {
             showToast('Quantidade inválida', 'error');
@@ -265,15 +429,12 @@ $users = $data['users'] ?? [];
         }
 
         showLoading();
+        const endpoint = action === 'add' ? '/admin/add-credits' : '/admin/set-credits';
         
         try {
-            const endpoint = action === 'add' ? '/admin/add-credits' : '/admin/set-credits';
-            
             const response = await fetch(endpoint, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: new URLSearchParams({
                     user_id: userId,
                     [action === 'add' ? 'amount' : 'credits']: amount
@@ -281,66 +442,49 @@ $users = $data['users'] ?? [];
             });
             
             const data = await response.json();
-            
             hideLoading();
-            closeCreditsModal();
             
             if (data.success) {
                 showToast(data.message, 'success');
                 setTimeout(() => location.reload(), 1000);
             } else {
-                showToast(data.message || 'Erro ao atualizar créditos', 'error');
+                showToast(data.message, 'error');
             }
         } catch (error) {
             hideLoading();
-            closeCreditsModal();
-            showToast('Erro de conexão. Tente novamente.', 'error');
+            showToast('Erro de conexão', 'error');
         }
     });
 
     async function toggleUserStatus(userId, currentStatus) {
         const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
-        const actionText = newStatus === 'active' ? 'ativar' : 'bloquear';
-        
-        if (!confirm(`Tem certeza que deseja ${actionText} este usuário?`)) {
-            return;
-        }
+        if (!confirm(`Deseja ${newStatus === 'active' ? 'ativar' : 'bloquear'} este usuário?`)) return;
 
         showLoading();
-        
         try {
             const response = await fetch('/admin/update-user-status', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: new URLSearchParams({
-                    user_id: userId,
-                    status: newStatus
-                })
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ user_id: userId, status: newStatus })
             });
-            
             const data = await response.json();
-            
             hideLoading();
-            
             if (data.success) {
                 showToast(data.message, 'success');
                 setTimeout(() => location.reload(), 1000);
             } else {
-                showToast(data.message || 'Erro ao atualizar status', 'error');
+                showToast(data.message, 'error');
             }
         } catch (error) {
             hideLoading();
-            showToast('Erro de conexão. Tente novamente.', 'error');
+            showToast('Erro de conexão', 'error');
         }
     }
 
-    // Close modal on outside click
-    document.getElementById('creditsModal').addEventListener('click', (e) => {
-        if (e.target.id === 'creditsModal') {
-            closeCreditsModal();
-        }
+    // Modal Close logic
+    window.addEventListener('click', (e) => {
+        if (e.target.id === 'userModal') closeUserModal();
+        if (e.target.id === 'creditsModal') closeCreditsModal();
     });
 </script>
 

@@ -3,7 +3,27 @@
     
     <!-- Global JavaScript -->
     <script>
-        // Toast notification function
+        // Global Fetch Interceptor for CSRF
+        const originalFetch = window.fetch;
+        window.fetch = async (...args) => {
+            let [resource, config] = args;
+            if (!config) config = {};
+            if (!config.headers) config.headers = {};
+
+            const method = config.method ? config.method.toUpperCase() : 'GET';
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+            if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method) && csrfToken) {
+                if (config.headers instanceof Headers) {
+                    config.headers.set('X-CSRF-TOKEN', csrfToken);
+                } else {
+                    config.headers['X-CSRF-TOKEN'] = csrfToken;
+                }
+            }
+            return originalFetch(resource, config);
+        };
+
+        // UI Helpers
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');

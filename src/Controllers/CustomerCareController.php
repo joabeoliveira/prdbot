@@ -24,9 +24,26 @@ class CustomerCareController
         AuthController::requireAuth();
         header('Content-Type: application/json');
 
+        // Verify CSRF Token
+        $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['csrf_token'] ?? null;
+        if (!\App\Services\SecurityService::validateCsrfToken($token)) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+            return;
+        }
+
         $userId = AuthController::getCurrentUserId();
+
+        // Rate Limit: 1 feedback per minute
+        $lastTime = $this->feedbackModel->getLastFeedbackTime($userId);
+        if ($lastTime && (time() - strtotime($lastTime)) < 60) {
+            http_response_code(429);
+            echo json_encode(['success' => false, 'message' => 'Você está enviando muito rápido. Por favor, aguarde um minuto.']);
+            return;
+        }
+
         $type = $_POST['type'] ?? 'suggestion';
-        $message = $_POST['message'] ?? '';
+        $message = \App\Services\SecurityService::sanitize($_POST['message'] ?? '');
 
         if (empty($message)) {
             http_response_code(400);

@@ -51,6 +51,17 @@ class Feedback
     }
 
     /**
+     * Get timestamp of last feedback from a user
+     */
+    public function getLastFeedbackTime(string $userId): ?string
+    {
+        $stmt = $this->db->prepare("SELECT created_at FROM feedbacks WHERE user_id = :user_id ORDER BY created_at DESC LIMIT 1");
+        $stmt->execute(['user_id' => $userId]);
+        $result = $stmt->fetch();
+        return $result ? $result['created_at'] : null;
+    }
+
+    /**
      * Delete feedback
      */
     public function delete(string $id): bool

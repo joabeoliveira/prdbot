@@ -7,6 +7,9 @@
     <!-- PRDBOT Favicon -->
     <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
     
+    <!-- CSRF Token -->
+    <meta name="csrf-token" content="<?= \App\Services\SecurityService::generateCsrfToken() ?>">
+    
     <!-- Tailwind CSS CDN with Typography plugin -->
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
     

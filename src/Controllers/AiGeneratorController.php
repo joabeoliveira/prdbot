@@ -32,6 +32,14 @@ class AiGeneratorController
         AuthController::requireAuth();
         header('Content-Type: application/json');
 
+        // Verify CSRF Token
+        $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['csrf_token'] ?? null;
+        if (!\App\Services\SecurityService::validateCsrfToken($token)) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+            return;
+        }
+
         $userId = AuthController::getCurrentUserId();
         $inputText = $_POST['input_text'] ?? '';
 

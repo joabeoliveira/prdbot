@@ -23,8 +23,23 @@ require_once __DIR__ . '/../layouts/header.php';
         <!-- Register Form -->
         <div class="glass rounded-3xl shadow-2xl p-8 space-y-6 border border-zinc-800">
             <form id="registerForm" class="space-y-6">
-                <!-- Email -->
+                <!-- Name -->
                 <div class="slide-in">
+                    <label for="name" class="block text-sm font-semibold text-gray-300 mb-2">
+                        Nome Completo
+                    </label>
+                    <input 
+                        id="name" 
+                        name="name" 
+                        type="text" 
+                        required 
+                        class="appearance-none relative block w-full px-4 py-3.5 bg-zinc-900 border border-zinc-700 placeholder-gray-500 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition duration-200 hover:border-zinc-600"
+                        placeholder="Seu nome"
+                    >
+                </div>
+
+                <!-- Email -->
+                <div class="slide-in" style="animation-delay: 0.05s">
                     <label for="email" class="block text-sm font-semibold text-gray-300 mb-2">
                         Email Profissional
                     </label>
@@ -39,8 +54,22 @@ require_once __DIR__ . '/../layouts/header.php';
                     >
                 </div>
 
-                <!-- Password -->
+                <!-- Phone -->
                 <div class="slide-in" style="animation-delay: 0.1s">
+                    <label for="phone" class="block text-sm font-semibold text-gray-300 mb-2">
+                        Telefone / WhatsApp (Opcional)
+                    </label>
+                    <input 
+                        id="phone" 
+                        name="phone" 
+                        type="tel" 
+                        class="appearance-none relative block w-full px-4 py-3.5 bg-zinc-900 border border-zinc-700 placeholder-gray-500 text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition duration-200 hover:border-zinc-600"
+                        placeholder="(00) 00000-0000"
+                    >
+                </div>
+
+                <!-- Password -->
+                <div class="slide-in" style="animation-delay: 0.15s">
                     <label for="password" class="block text-sm font-semibold text-gray-300 mb-2">
                         Crie uma Senha
                     </label>
@@ -103,7 +132,9 @@ require_once __DIR__ . '/../layouts/header.php';
                 },
                 body: new URLSearchParams({
                     email: email,
-                    password: password
+                    password: password,
+                    name: document.getElementById('name').value,
+                    phone: document.getElementById('phone').value
                 })
             });
             

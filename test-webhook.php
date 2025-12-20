@@ -40,13 +40,27 @@ $payload = [
 
 echo "🚀 Simulando pagamento de " . ($amount/100) . " BRL para o usuário: $userId...\n";
 
+$headers = [
+    'Content-Type: application/json'
+];
+
+// Add signature if secret is provided in environment or argument
+$secret = $argv[3] ?? getenv('STRIPE_WEBHOOK_SECRET');
+if ($secret) {
+    $timestamp = time();
+    $dataToSign = $timestamp . '.' . json_encode($payload);
+    $signature = hash_hmac('sha256', $dataToSign, $secret);
+    $headers[] = "Stripe-Signature: t=$timestamp,v1=$signature";
+    echo "🔐 Assinatura gerada usando o segredo fornecido.\n";
+} else {
+    echo "⚠️  Aviso: Nenhum STRIPE_WEBHOOK_SECRET fornecido. O teste pode falhar se a verificação estiver ativa no servidor.\n";
+}
+
 $ch = curl_init($targetUrl);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_POST, true);
 curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'Content-Type: application/json'
-]);
+curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 
 $response = curl_exec($ch);
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);

@@ -95,6 +95,8 @@ class AdminController
         AuthController::requireAdmin();
         header('Content-Type: application/json');
 
+        if (!$this->validateCsrf()) return;
+
         $aiProvider = $_POST['ai_provider'] ?? '';
         $openaiKey = $_POST['openai_key'] ?? '';
         $geminiKey = $_POST['gemini_key'] ?? '';
@@ -152,12 +154,118 @@ class AdminController
     }
 
     /**
+     * Store a new user (Admin)
+     */
+    public function storeUser(): void
+    {
+        AuthController::requireAdmin();
+        header('Content-Type: application/json');
+
+        if (!$this->validateCsrf()) return;
+
+        $name = \App\Services\SecurityService::sanitize($_POST['name'] ?? '');
+        $email = \App\Services\SecurityService::sanitize($_POST['email'] ?? '');
+        $phone = \App\Services\SecurityService::sanitize($_POST['phone'] ?? '');
+        $password = $_POST['password'] ?? '';
+        $role = $_POST['role'] ?? 'subscriber';
+        $credits = (int)($_POST['credits'] ?? 10);
+
+        if (empty($name) || empty($email) || empty($password)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Nome, Email e Senha são obrigatórios']);
+            return;
+        }
+
+        if ($this->userModel->findByEmail($email)) {
+            http_response_code(409);
+            echo json_encode(['success' => false, 'message' => 'Email já cadastrado']);
+            return;
+        }
+
+        $userId = $this->userModel->create($email, $password, $role, $credits, $name, $phone);
+
+        if ($userId) {
+            echo json_encode(['success' => true, 'message' => 'Usuário criado com sucesso']);
+        } else {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Falha ao criar usuário']);
+        }
+    }
+
+    /**
+     * Update an existing user (Admin)
+     */
+    public function updateUser(): void
+    {
+        AuthController::requireAdmin();
+        header('Content-Type: application/json');
+
+        if (!$this->validateCsrf()) return;
+
+        $userId = $_POST['user_id'] ?? '';
+        if (empty($userId)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'ID do usuário é obrigatório']);
+            return;
+        }
+
+        $data = [];
+        if (isset($_POST['name'])) $data['name'] = \App\Services\SecurityService::sanitize($_POST['name']);
+        if (isset($_POST['email'])) $data['email'] = \App\Services\SecurityService::sanitize($_POST['email']);
+        if (isset($_POST['phone'])) $data['phone'] = \App\Services\SecurityService::sanitize($_POST['phone']);
+        if (isset($_POST['role'])) $data['role'] = $_POST['role'];
+        if (isset($_POST['credits'])) $data['credits'] = (int)$_POST['credits'];
+        if (isset($_POST['subscription_status'])) $data['subscription_status'] = $_POST['subscription_status'];
+        if (!empty($_POST['password'])) $data['password'] = $_POST['password'];
+
+        $success = $this->userModel->update($userId, $data);
+
+        if ($success) {
+            echo json_encode(['success' => true, 'message' => 'Usuário atualizado com sucesso']);
+        } else {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Falha ao atualizar usuário']);
+        }
+    }
+
+    /**
+     * Delete a user (Admin)
+     */
+    public function deleteUser(): void
+    {
+        AuthController::requireAdmin();
+        header('Content-Type: application/json');
+
+        if (!$this->validateCsrf()) return;
+
+        $userId = $_POST['user_id'] ?? '';
+        
+        // Don't allow admin to delete themselves
+        if ($userId === AuthController::getCurrentUserId()) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Você não pode excluir a si mesmo']);
+            return;
+        }
+
+        $success = $this->userModel->delete($userId);
+
+        if ($success) {
+            echo json_encode(['success' => true, 'message' => 'Usuário excluído com sucesso']);
+        } else {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Falha ao excluir usuário']);
+        }
+    }
+
+    /**
      * Add credits to user
      */
     public function addCredits(): void
     {
         AuthController::requireAdmin();
         header('Content-Type: application/json');
+
+        if (!$this->validateCsrf()) return;
 
         $userId = $_POST['user_id'] ?? '';
         $amount = (int)($_POST['amount'] ?? 0);
@@ -186,6 +294,8 @@ class AdminController
         AuthController::requireAdmin();
         header('Content-Type: application/json');
 
+        if (!$this->validateCsrf()) return;
+
         $userId = $_POST['user_id'] ?? '';
         $status = $_POST['status'] ?? '';
 
@@ -213,6 +323,8 @@ class AdminController
         AuthController::requireAdmin();
         header('Content-Type: application/json');
 
+        if (!$this->validateCsrf()) return;
+
         $userId = $_POST['user_id'] ?? '';
         $credits = (int)($_POST['credits'] ?? 0);
 
@@ -230,5 +342,19 @@ class AdminController
             http_response_code(500);
             echo json_encode(['success' => false, 'message' => 'Failed to update credits']);
         }
+    }
+
+    /**
+     * Helper to validate CSRF token for admin actions
+     */
+    private function validateCsrf(): bool
+    {
+        $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? $_POST['csrf_token'] ?? null;
+        if (!\App\Services\SecurityService::validateCsrfToken($token)) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+            return false;
+        }
+        return true;
     }
 }

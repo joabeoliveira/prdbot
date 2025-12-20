@@ -15,8 +15,27 @@ class StripeWebhookController
 
     public function handle(): void
     {
-        // Get the payload
+        // Get the payload and signature header
         $payload = @file_get_contents('php://input');
+        $sigHeader = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
+        $webhookSecret = $_ENV['STRIPE_WEBHOOK_SECRET'] ?? '';
+
+        if (!$payload) {
+            http_response_code(400);
+            exit;
+        }
+
+        // Verify signature if secret is provided
+        if (!empty($webhookSecret)) {
+            if (empty($sigHeader) || !\App\Services\SecurityService::verifyStripeSignature($payload, $sigHeader, $webhookSecret)) {
+                error_log("Stripe Webhook: Signature verification failed.");
+                http_response_code(401); // Unauthorized
+                exit;
+            }
+        } else {
+            error_log("Stripe Webhook Warning: STRIPE_WEBHOOK_SECRET not set. Skipping signature verification (Security Risk).");
+        }
+
         $event = json_decode($payload, true);
 
         if (!$event) {
