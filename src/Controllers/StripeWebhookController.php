@@ -64,9 +64,12 @@ class StripeWebhookController
     {
         $userId = $session['client_reference_id'] ?? null;
         $customerEmail = $session['customer_details']['email'] ?? null;
+        $sessionId = $session['id'] ?? 'unknown';
         
+        error_log("Stripe Webhook: Processing session $sessionId for email: $customerEmail");
+
         if (!$userId && !$customerEmail) {
-            error_log("Stripe Webhook: Both client_reference_id and email are missing.");
+            error_log("Stripe Webhook Error: Both client_reference_id and email are missing.");
             return;
         }
 
@@ -75,28 +78,31 @@ class StripeWebhookController
             $user = $this->userModel->findByEmail($customerEmail);
             if ($user) {
                 $userId = $user['id'];
-                // Update phone with current session_id for security verification on success page
-                $this->userModel->update($userId, ['phone' => $session['id']]);
+                error_log("Stripe Webhook: Found existing user $userId for email $customerEmail");
+                $this->userModel->update($userId, ['phone' => $sessionId]);
             } else {
-                // Create account for guest buyer
+                error_log("Stripe Webhook: Creating new guest account for $customerEmail");
                 $tempPassword = bin2hex(random_bytes(8));
-                // Use 'phone' field to store session_id for verification
-                $userId = $this->userModel->create($customerEmail, $tempPassword, 'subscriber', 0, $session['customer_details']['name'] ?? 'Guest Buyer', $session['id']);
+                $userId = $this->userModel->create($customerEmail, $tempPassword, 'subscriber', 0, $session['customer_details']['name'] ?? 'Guest Buyer', $sessionId);
                 
-                // Trigger n8n webhook for new buyer account
-                $this->n8nService->triggerNewUser($customerEmail);
-                
-                error_log("Stripe Webhook: Created new account for $customerEmail with session verification.");
+                if ($userId) {
+                    $this->n8nService->triggerNewUser($customerEmail);
+                    error_log("Stripe Webhook: Success! Created user $userId");
+                } else {
+                    error_log("Stripe Webhook Error: Failed to create user in database.");
+                }
             }
         }
 
         if (!$userId) {
-            error_log("Stripe Webhook: Could not determine user context.");
+            error_log("Stripe Webhook Error: Could not determined user ID.");
             return;
         }
 
         $amountTotal = $session['amount_total'] ?? 0;
         $creditsToAdd = 0;
+
+        error_log("Stripe Webhook: Payment amount total: $amountTotal");
 
         // Map amounts to credits (BRL cents)
         if ($amountTotal >= 1000 && $amountTotal < 2000) {
@@ -105,6 +111,10 @@ class StripeWebhookController
             $creditsToAdd = 30;
         } elseif ($amountTotal >= 3000) {
             $creditsToAdd = 50;
+        } elseif ($amountTotal === 0) {
+            // Support for 100% OFF coupons for testing
+            error_log("Stripe Webhook: 100% Discount detected. Adding default 10 credits for test.");
+            $creditsToAdd = 10; 
         }
 
         if ($creditsToAdd > 0) {
