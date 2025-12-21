@@ -215,6 +215,8 @@ class AuthController
         $userId = $_POST['user_id'] ?? '';
         $token = $_POST['verify_token'] ?? '';
         $password = $_POST['password'] ?? '';
+        $name = $_POST['name'] ?? '';
+        $phone = $_POST['phone'] ?? '';
 
         if (empty($userId) || empty($token) || strlen($password) < 6) {
             echo json_encode(['success' => false, 'message' => 'Dados inválidos ou senha muito curta']);
@@ -223,16 +225,17 @@ class AuthController
 
         $user = $this->userModel->findById($userId);
         
-        // Security check: Verify if the token in DB (phone field) matches the one from URL
+        // Security check: Verify if the token in DB (phone field currently stores session_id) matches
         if (!$user || $user['phone'] !== $token) {
             echo json_encode(['success' => false, 'message' => 'Sessão de verificação inválida ou expirada']);
             return;
         }
 
-        // Update password and clear the temporary token (phone field)
+        // Update user data: password, name, and replace session_id with REAL phone number
         $this->userModel->update($userId, [
             'password' => $password,
-            'phone' => null // Clear the token
+            'name' => $name,
+            'phone' => $phone // This overwrites the Stripe Session ID with the actual phone
         ]);
 
         // Auto login
@@ -240,6 +243,6 @@ class AuthController
         $_SESSION['user_email'] = $user['email'];
         $_SESSION['user_role'] = $user['role'];
 
-        echo json_encode(['success' => true, 'message' => 'Senha definida com sucesso']);
+        echo json_encode(['success' => true, 'message' => 'Cadastro finalizado com sucesso']);
     }
 }

@@ -78,12 +78,24 @@ $creditsAdded = $creditsMap[strtolower($planName)] ?? 10;
                         <form id="setPasswordForm" class="space-y-4">
                             <input type="hidden" name="user_id" value="<?= $userBySession['id'] ?>">
                             <input type="hidden" name="verify_token" value="<?= $sessionId ?>">
+                            
+                            <div class="text-left">
+                                <label class="block text-xs font-bold text-zinc-500 uppercase mb-2 ml-1">Nome Completo</label>
+                                <input type="text" name="name" required value="<?= htmlspecialchars($userBySession['name'] !== 'Guest Buyer' ? $userBySession['name'] : '') ?>" placeholder="Seu nome" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                            </div>
+
+                            <div class="text-left">
+                                <label class="block text-xs font-bold text-zinc-500 uppercase mb-2 ml-1">WhatsApp / Telefone</label>
+                                <input type="text" name="phone" required placeholder="(00) 00000-0000" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                            </div>
+
                             <div class="text-left">
                                 <label class="block text-xs font-bold text-zinc-500 uppercase mb-2 ml-1">Crie sua Senha</label>
                                 <input type="password" name="password" required placeholder="Mínimo 6 caracteres" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
                             </div>
+
                             <button type="submit" class="w-full py-4 rounded-xl gradient-emerald text-white font-black shadow-lg hover:shadow-emerald-500/30 transition-all">
-                                Salvar e Abrir Dashboard
+                                Finalizar e Acessar Agora
                             </button>
                         </form>
                     </div>
