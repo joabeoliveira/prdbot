@@ -66,65 +66,94 @@ $creditsAdded = $creditsMap[strtolower($planName)] ?? 10;
                     $userBySession = $stmt->fetch();
                 }
             ?>
-                <?php if ($userBySession): ?>
-                    <div class="space-y-4">
-                        <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 text-left">
-                            <p class="text-emerald-400 text-xs font-bold uppercase mb-2">Finalize seu Cadastro:</p>
-                            <p class="text-zinc-300 text-xs leading-relaxed">
-                                Identificamos sua compra para <strong><?= $userBySession['email'] ?></strong>. <br>Defina sua senha abaixo para acessar seus créditos agora mesmo.
-                            </p>
+                <?php if ($userBySession): 
+                    // Check if user already has a password (existing user)
+                    $isExistingUser = !empty($userBySession['password']) && $userBySession['password'] !== 'Guest Buyer';
+                ?>
+                    <?php if (!$isExistingUser): ?>
+                        <div class="space-y-4">
+                            <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 text-left">
+                                <p class="text-emerald-400 text-xs font-bold uppercase mb-2">Finalize seu Cadastro:</p>
+                                <p class="text-zinc-300 text-xs leading-relaxed">
+                                    Identificamos sua compra para <strong><?= $userBySession['email'] ?></strong>. <br>Defina sua senha abaixo para acessar seus créditos agora mesmo.
+                                </p>
+                            </div>
+                            
+                            <form id="setPasswordForm" class="space-y-4">
+                                <input type="hidden" name="user_id" value="<?= $userBySession['id'] ?>">
+                                <input type="hidden" name="verify_token" value="<?= $sessionId ?>">
+                                
+                                <div class="text-left">
+                                    <label class="block text-xs font-bold text-zinc-500 uppercase mb-2 ml-1">Nome Completo</label>
+                                    <input type="text" name="name" required value="<?= htmlspecialchars($userBySession['name'] !== 'Guest Buyer' ? $userBySession['name'] : '') ?>" placeholder="Seu nome" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                                </div>
+
+                                <div class="text-left">
+                                    <label class="block text-xs font-bold text-zinc-500 uppercase mb-2 ml-1">WhatsApp / Telefone</label>
+                                    <input type="text" name="phone" required placeholder="(00) 00000-0000" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                                </div>
+
+                                <div class="text-left">
+                                    <label class="block text-xs font-bold text-zinc-500 uppercase mb-2 ml-1">Crie sua Senha</label>
+                                    <input type="password" name="password" required placeholder="Mínimo 6 caracteres" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                                </div>
+
+                                <button type="submit" class="w-full py-4 rounded-xl gradient-emerald text-white font-black shadow-lg hover:shadow-emerald-500/30 transition-all">
+                                    Finalizar e Acessar Agora
+                                </button>
+                            </form>
                         </div>
-                        
-                        <form id="setPasswordForm" class="space-y-4">
-                            <input type="hidden" name="user_id" value="<?= $userBySession['id'] ?>">
-                            <input type="hidden" name="verify_token" value="<?= $sessionId ?>">
-                            
-                            <div class="text-left">
-                                <label class="block text-xs font-bold text-zinc-500 uppercase mb-2 ml-1">Nome Completo</label>
-                                <input type="text" name="name" required value="<?= htmlspecialchars($userBySession['name'] !== 'Guest Buyer' ? $userBySession['name'] : '') ?>" placeholder="Seu nome" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
-                            </div>
 
-                            <div class="text-left">
-                                <label class="block text-xs font-bold text-zinc-500 uppercase mb-2 ml-1">WhatsApp / Telefone</label>
-                                <input type="text" name="phone" required placeholder="(00) 00000-0000" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
-                            </div>
-
-                            <div class="text-left">
-                                <label class="block text-xs font-bold text-zinc-500 uppercase mb-2 ml-1">Crie sua Senha</label>
-                                <input type="password" name="password" required placeholder="Mínimo 6 caracteres" class="w-full px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
-                            </div>
-
-                            <button type="submit" class="w-full py-4 rounded-xl gradient-emerald text-white font-black shadow-lg hover:shadow-emerald-500/30 transition-all">
-                                Finalizar e Acessar Agora
-                            </button>
-                        </form>
-                    </div>
-
-                    <script>
-                        document.getElementById('setPasswordForm').addEventListener('submit', async (e) => {
-                            e.preventDefault();
-                            const formData = new FormData(e.target);
-                            showLoading();
-                            
-                            try {
-                                const response = await fetch('/auth/set-initial-password', {
-                                    method: 'POST',
-                                    body: new URLSearchParams(formData)
-                                });
-                                const data = await response.json();
-                                hideLoading();
-                                if (data.success) {
-                                    showToast('Senha definida com sucesso!', 'success');
-                                    setTimeout(() => window.location.href = '/dashboard', 1000);
-                                } else {
-                                    showToast(data.message || 'Erro ao salvar senha', 'error');
+                        <script>
+                            document.getElementById('setPasswordForm').addEventListener('submit', async (e) => {
+                                e.preventDefault();
+                                const formData = new FormData(e.target);
+                                showLoading();
+                                
+                                try {
+                                    const response = await fetch('/auth/set-initial-password', {
+                                        method: 'POST',
+                                        body: new URLSearchParams(formData)
+                                    });
+                                    const data = await response.json();
+                                    hideLoading();
+                                    if (data.success) {
+                                        showToast('Senha definida com sucesso!', 'success');
+                                        setTimeout(() => window.location.href = '/dashboard', 1000);
+                                    } else {
+                                        showToast(data.message || 'Erro ao salvar senha', 'error');
+                                    }
+                                } catch (err) {
+                                    hideLoading();
+                                    showToast('Erro de conexão', 'error');
                                 }
-                            } catch (err) {
-                                hideLoading();
-                                showToast('Erro de conexão', 'error');
-                            }
-                        });
-                    </script>
+                            });
+                        </script>
+                    <?php else: ?>
+                        <!-- User exists and already has a password -->
+                        <div class="space-y-6">
+                            <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-6 text-center">
+                                <div class="w-12 h-12 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="text-white font-bold text-lg mb-2">Bem-vindo de volta!</h3>
+                                <p class="text-zinc-400 text-sm leading-relaxed">
+                                    Identificamos sua conta <strong><?= $userBySession['email'] ?></strong>. Seus novos créditos já foram adicionados e estão prontos para uso.
+                                </p>
+                            </div>
+                            
+                            <a href="/login" class="group relative w-full flex justify-center py-4 px-4 border border-transparent text-sm font-black rounded-xl text-white gradient-emerald hover:shadow-xl hover:shadow-primary-500/50 transition-all duration-200">
+                                <span class="flex items-center">
+                                    Fazer Login e Acessar Créditos
+                                    <svg class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                    </svg>
+                                </span>
+                            </a>
+                        </div>
+                    <?php endif; ?>
                 <?php elseif ($sessionId): ?>
                     <!-- Waiting for Webhook State -->
                     <div id="preparingAccount" class="space-y-6 py-6">
