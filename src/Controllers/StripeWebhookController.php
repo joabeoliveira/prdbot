@@ -100,33 +100,27 @@ class StripeWebhookController
             }
         }
 
-        if (!$userId) {
-            error_log("Stripe Webhook Error: Could not determined user ID.");
-            return;
-        }
-
-        $amountTotal = $session['amount_total'] ?? 0;
+        // Use subtotal to determine the plan, so discounts (like 100% OFF) don't affect credit delivery
+        $amountSubtotal = $session['amount_subtotal'] ?? 0;
         $creditsToAdd = 0;
 
-        error_log("Stripe Webhook: Payment amount total: $amountTotal");
+        error_log("Stripe Webhook: Payment amount subtotal (original price): $amountSubtotal");
 
         // Map amounts to credits (BRL cents)
-        if ($amountTotal >= 1000 && $amountTotal < 2000) {
-            $creditsToAdd = 10;
-        } elseif ($amountTotal >= 2000 && $amountTotal < 3000) {
-            $creditsToAdd = 30;
-        } elseif ($amountTotal >= 3000) {
-            $creditsToAdd = 50;
-        } elseif ($amountTotal === 0) {
-            // Support for 100% OFF coupons for testing
-            error_log("Stripe Webhook: 100% Discount detected. Adding default 10 credits for test.");
-            $creditsToAdd = 10; 
+        if ($amountSubtotal >= 1000 && $amountSubtotal < 2000) {
+            $creditsToAdd = 10; // Individual
+        } elseif ($amountSubtotal >= 2000 && $amountSubtotal < 3000) {
+            $creditsToAdd = 30; // Professional (24,90)
+        } elseif ($amountSubtotal >= 3000) {
+            $creditsToAdd = 50; // Team (39,90)
         }
 
         if ($creditsToAdd > 0) {
             $this->userModel->addCredits($userId, $creditsToAdd);
             $this->userModel->updateSubscriptionStatus($userId, 'active');
-            error_log("Stripe Webhook: Added $creditsToAdd credits to user $userId");
+            error_log("Stripe Webhook: Successfully added $creditsToAdd credits based on subtotal.");
+        } else {
+            error_log("Stripe Webhook Warning: No credits mapping found for subtotal: $amountSubtotal");
         }
     }
 }
