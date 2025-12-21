@@ -113,6 +113,42 @@ $creditsAdded = $creditsMap[strtolower($planName)] ?? 10;
                             }
                         });
                     </script>
+                <?php elseif ($sessionId): ?>
+                    <!-- Waiting for Webhook State -->
+                    <div id="preparingAccount" class="space-y-6 py-6">
+                        <div class="flex flex-col items-center">
+                            <div class="w-12 h-12 border-4 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin mb-4"></div>
+                            <h3 class="text-white font-bold text-lg">Preparando sua conta...</h3>
+                            <p class="text-zinc-500 text-sm px-8 mt-2">Estamos confirmando a liberação dos seus créditos junto ao Stripe. Isso leva apenas alguns instantes.</p>
+                        </div>
+                    </div>
+
+                    <script>
+                        // Logic to retry page refresh to give time for Webhook
+                        const maxRetries = 6;
+                        const retryInterval = 3000; // 3 seconds
+                        let currentRetry = parseInt(new URLSearchParams(window.location.search).get('retry') || '0');
+
+                        if (currentRetry < maxRetries) {
+                            setTimeout(() => {
+                                const url = new URL(window.location.href);
+                                url.searchParams.set('retry', currentRetry + 1);
+                                window.location.href = url.toString();
+                            }, retryInterval);
+                        } else {
+                            document.getElementById('preparingAccount').innerHTML = `
+                                <div class="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-4 text-left">
+                                    <p class="text-blue-400 text-xs font-bold uppercase mb-2">Quase lá!</p>
+                                    <p class="text-zinc-300 text-xs leading-relaxed">
+                                        O Stripe está demorando um pouco mais para confirmar. Use o botão abaixo para ir ao login e use o seu e-mail da compra.
+                                    </p>
+                                </div>
+                                <a href="/login" class="group relative w-full flex justify-center py-4 px-4 border border-zinc-700 text-sm font-black rounded-xl text-white hover:bg-zinc-800 transition-all duration-200 mt-4">
+                                    Ir para Login
+                                </a>
+                            `;
+                        }
+                    </script>
                 <?php else: ?>
                     <div class="space-y-4">
                         <div class="bg-blue-500/10 border border-blue-500/20 rounded-2xl p-4 text-left">
