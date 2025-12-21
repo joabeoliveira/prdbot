@@ -17,47 +17,53 @@ class StripeWebhookController
 
     public function handle(): void
     {
-        // Get the payload and signature header
-        $payload = @file_get_contents('php://input');
-        $sigHeader = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
-        $webhookSecret = $_ENV['STRIPE_WEBHOOK_SECRET'] ?? '';
+        try {
+            // Get the payload and signature header
+            $payload = @file_get_contents('php://input');
+            $sigHeader = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
+            $webhookSecret = $_ENV['STRIPE_WEBHOOK_SECRET'] ?? '';
 
-        if (!$payload) {
-            http_response_code(400);
-            exit;
-        }
-
-        // Verify signature if secret is provided
-        if (!empty($webhookSecret)) {
-            if (empty($sigHeader) || !\App\Services\SecurityService::verifyStripeSignature($payload, $sigHeader, $webhookSecret)) {
-                error_log("Stripe Webhook: Signature verification failed.");
-                http_response_code(401); // Unauthorized
+            if (!$payload) {
+                error_log("Stripe Webhook Error: Empty payload received.");
+                http_response_code(400);
                 exit;
             }
-        } else {
-            error_log("Stripe Webhook Warning: STRIPE_WEBHOOK_SECRET not set. Skipping signature verification (Security Risk).");
-        }
 
-        $event = json_decode($payload, true);
+            // Verify signature if secret is provided
+            if (!empty($webhookSecret)) {
+                if (empty($sigHeader) || !\App\Services\SecurityService::verifyStripeSignature($payload, $sigHeader, $webhookSecret)) {
+                    error_log("Stripe Webhook: Signature verification failed.");
+                    http_response_code(401);
+                    exit;
+                }
+            }
 
-        if (!$event) {
-            http_response_code(400);
-            exit;
-        }
-
-        // Handle the event
-        switch ($event['type']) {
-            case 'checkout.session.completed':
-                $session = $event['data']['object'];
-                $this->handleCheckoutSession($session);
-                break;
-            default:
-                // Unhandled event type
-                http_response_code(200);
+            $event = json_decode($payload, true);
+            if (!$event) {
+                error_log("Stripe Webhook Error: Invalid JSON payload.");
+                http_response_code(400);
                 exit;
-        }
+            }
 
-        http_response_code(200);
+            // Handle the event
+            switch ($event['type']) {
+                case 'checkout.session.completed':
+                    $session = $event['data']['object'];
+                    $this->handleCheckoutSession($session);
+                    break;
+                default:
+                    error_log("Stripe Webhook: Received unhandled event type: " . $event['type']);
+                    http_response_code(200);
+                    exit;
+            }
+
+            http_response_code(200);
+        } catch (\Exception $e) {
+            error_log("STRIPE WEBHOOK CRITICAL ERROR: " . $e->getMessage());
+            error_log("Trace: " . $e->getTraceAsString());
+            http_response_code(500); // Fail so Stripe retries
+            echo "Internal Server Error";
+        }
     }
 
     private function handleCheckoutSession(array $session): void
